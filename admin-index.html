@@ -263,6 +263,127 @@ h1,.sys{letter-spacing:.04em}
 .jqa button:active{transform:scale(.94)}
 .jrem{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}.jrem span{flex:1;word-break:break-word}.jrem small{color:var(--mu);display:block}
 .jrem button{padding:6px 10px;border:1px solid var(--line);border-radius:10px;color:var(--tx)}
+/* chat inside live screen (replaces the old suggestion questions) */
+#lvp.lv-chat{border:0;background:none!important;backdrop-filter:none;-webkit-backdrop-filter:none;padding:4px 2px;min-height:120px;max-height:58vh;overflow-y:auto;overscroll-behavior:contain}
+#lvp.lv-chat #msgs .msg{margin:12px 0}
+#lvp.lv-chat #msgs .ed{display:none}
+#lvp #msgs:empty:before{content:attr(data-hi);display:block;text-align:center;color:var(--mu);padding:30px 10px;font-size:14.5px;line-height:1.6}
+.lv-say:empty{display:none}
+/* ===== LEXI v5: F.R.I.D.A.Y-style HUD (pink/violet theme kept) ===== */
+#live{--hudb:rgba(var(--acrgb),.28);--cy:#7fdcff;--glass2:linear-gradient(165deg,rgba(255,143,198,.10),rgba(167,139,250,.08) 55%,rgba(127,220,255,.04)),rgba(24,10,40,.72);background:radial-gradient(110% 50% at 50% -8%,rgba(var(--acrgb),.30),transparent 62%),radial-gradient(70% 38% at 100% 40%,rgba(167,139,250,.18),transparent 70%),radial-gradient(60% 34% at 0 72%,rgba(127,220,255,.09),transparent 70%),var(--bg)!important}
+#live:before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:0;opacity:.55;background-image:linear-gradient(rgba(255,170,220,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,170,220,.05) 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:radial-gradient(75% 60% at 50% 30%,#000,transparent);mask-image:radial-gradient(75% 60% at 50% 30%,#000,transparent)}
+#live>*{position:relative;z-index:1}
+.lv-r .ib{width:40px;height:40px;font-size:17px}
+.hud-brand{display:flex;align-items:center;gap:9px;min-width:0}
+.hud-brand svg{width:34px;height:34px;flex:none;filter:drop-shadow(0 0 8px rgba(var(--acrgb),.65))}
+.hud-brand b{display:block;font:800 19px/1 system-ui;letter-spacing:.16em;background:linear-gradient(90deg,#fff,#ffc2e2 55%,#c4b0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hud-brand small{display:block;margin-top:5px;font:600 8.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:var(--cy);opacity:.9}
+.hud-card{background:var(--glass2);border:1px solid var(--hudb);border-radius:20px;padding:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 26px rgba(var(--acrgb),.07);position:relative;flex:none}
+.hud-card:before,.hud-card:after{content:"";position:absolute;width:12px;height:12px;border:1.5px solid rgba(var(--acrgb),.8);pointer-events:none}
+.hud-card:before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-radius:20px 0 0 0}
+.hud-card:after{right:-1px;bottom:-1px;border-left:0;border-top:0;border-radius:0 0 20px 0}
+.hud-lab{font:600 10.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mu)}
+.wv{display:flex;align-items:center;gap:3px;height:22px}
+.wv i{display:block;width:3px;height:30%;border-radius:2px;background:linear-gradient(#ffb3da,#a78bfa);opacity:.6}
+#live.s-listen .wv i,#live.s-speak .wv i{animation:wvb .9s ease-in-out infinite;opacity:1}
+.wv i:nth-child(3n){animation-delay:-.2s}.wv i:nth-child(3n+1){animation-delay:-.45s}.wv i:nth-child(4n){animation-delay:-.65s}
+@keyframes wvb{0%,100%{height:18%}50%{height:100%}}
+#hhead{display:grid;grid-template-columns:1fr auto;gap:10px 12px;align-items:end}
+#hhead h2{margin:9px 0 0;font:600 21px/1.3 system-ui;color:var(--tx)}
+#hhead h2 em{font-style:normal;display:block;background:linear-gradient(90deg,#ff8fc6,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hclk{text-align:right}.hclk b{display:block;font:700 30px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;text-shadow:0 0 18px rgba(255,143,198,.55)}
+.hclk span{display:block;margin-top:7px;font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+#hhead .wv-long{grid-column:1/-1;height:26px;justify-content:space-between}
+#hhead .wv-long i{width:2.5px}
+.lv-avatar{overflow:visible!important;z-index:2}
+.lv-avatar .br{position:absolute;width:20px;height:20px;border:2px solid var(--cy);pointer-events:none;opacity:.85;filter:drop-shadow(0 0 6px rgba(127,220,255,.7))}
+.lv-avatar .br.tl{top:-3px;left:-3px;border-right:0;border-bottom:0;border-radius:10px 0 0 0}.lv-avatar .br.tr{top:-3px;right:-3px;border-left:0;border-bottom:0;border-radius:0 10px 0 0}
+.lv-avatar .br.bl{bottom:-3px;left:-3px;border-right:0;border-top:0;border-radius:0 0 0 10px}.lv-avatar .br.bb{bottom:-3px;right:-3px;border-left:0;border-top:0;border-radius:0 0 10px 0}
+.av-tag{position:absolute;top:10px;display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;background:rgba(14,6,26,.62);border:1px solid var(--hudb);font:700 8.5px/1 ui-monospace,monospace;letter-spacing:.14em;color:#ffd3ea;pointer-events:none;z-index:3}
+.av-tag.l{left:10px}.av-tag.r{right:10px}.av-tag u{width:6px;height:6px;border-radius:50%;background:#58e6a9;box-shadow:0 0 8px #58e6a9}.av-tag .wv{height:12px;gap:2px}.av-tag .wv i{width:2px}
+.lv-avatar:after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:24px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 3px);opacity:.55;pointer-events:none;mix-blend-mode:screen}
+.holo-pad{height:44px;width:84%;margin:-12px auto 0;position:relative;flex:none;pointer-events:none;z-index:1}
+.holo-pad i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid rgba(var(--acrgb),.55)}
+.holo-pad i:nth-child(1){width:100%;height:100%;border-color:rgba(167,139,250,.38);box-shadow:0 0 30px rgba(167,139,250,.28)}
+.holo-pad i:nth-child(2){width:78%;height:72%}
+.holo-pad i:nth-child(3){width:52%;height:48%;border-color:rgba(127,220,255,.6);box-shadow:0 0 20px rgba(127,220,255,.4),inset 0 0 14px rgba(127,220,255,.3);background:radial-gradient(closest-side,rgba(255,255,255,.5),rgba(var(--acrgb),.25) 62%,transparent);animation:hpulse 3s ease-in-out infinite}
+@keyframes hpulse{0%,100%{opacity:.75}50%{opacity:1}}
+#lvsay{position:relative;margin:4px 0 0;padding:12px 14px;border-radius:18px;background:var(--glass2);border:1px solid var(--hudb);font-size:14.5px;line-height:1.55;text-align:left;white-space:pre-line;word-break:break-word;cursor:pointer;box-shadow:0 0 22px rgba(var(--acrgb),.08);display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;flex:none}
+#lvsay:before{content:"";position:absolute;left:50%;top:-6px;width:11px;height:11px;background:rgba(40,18,62,.95);border-left:1px solid var(--hudb);border-top:1px solid var(--hudb);transform:translateX(-50%) rotate(45deg)}
+#hst{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none}
+.hs{padding:12px;border-radius:16px;background:var(--glass2);border:1px solid var(--hudb);position:relative;min-height:64px}
+.hs small{display:block;font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.16em;color:var(--mu);text-transform:uppercase}
+.hs b{display:flex;align-items:center;gap:7px;margin-top:9px;font:700 13px/1 system-ui;letter-spacing:.06em;color:var(--tx)}
+.hs b:before{content:"";width:8px;height:8px;border-radius:50%;background:#58e6a9;box-shadow:0 0 10px #58e6a9;flex:none}
+.hs.warn b:before{background:#ffb454;box-shadow:0 0 10px #ffb454}.hs.off b:before{background:#ff5d73;box-shadow:0 0 10px #ff5d73}
+.hs .ic{position:absolute;top:11px;right:11px;width:18px;height:18px;color:rgba(var(--acrgb),.95);opacity:.85}
+.wx-main{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.wx-t b{display:block;font:300 54px/1 system-ui;color:var(--tx)}.wx-t span{display:block;margin-top:7px;color:var(--mu);font-size:14px}
+.wx-i{font-size:56px;line-height:1;filter:drop-shadow(0 0 14px rgba(167,139,250,.6))}
+.wx-days{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:12px;padding-top:11px;border-top:1px solid var(--hudb);text-align:center}
+.wx-days div{font:600 10px/1 ui-monospace,monospace;letter-spacing:.1em;color:var(--mu)}.wx-days em{display:block;font-style:normal;font-size:20px;margin:7px 0 5px}.wx-days b{font:500 12.5px/1 system-ui;color:var(--tx);letter-spacing:0}
+.sr{display:flex;align-items:center;gap:12px;padding:11px 12px;margin-top:9px;border:1px solid var(--hudb);border-radius:12px;background:rgba(255,255,255,.03)}
+.sr time{font:700 13px/1 ui-monospace,monospace;color:var(--tx);flex:none}.sr span{flex:1;min-width:0;word-break:break-word;font-size:14px}.sr small{color:var(--mu);font-size:11px;flex:none}
+.sr:after{content:"";width:3px;height:22px;border-radius:2px;background:linear-gradient(#ff8fc6,#a78bfa);flex:none}
+.sr-empty{margin-top:10px;color:var(--mu);font-size:13px;line-height:1.5}
+.hlink{display:flex;align-items:center;gap:6px;margin-top:12px;color:var(--cy);font-size:13px}.hlink svg{width:14px;height:14px}
+.tl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.tl{display:flex;flex-direction:column;align-items:center;gap:9px;padding:15px 4px 12px;border-radius:16px;border:1px solid var(--hudb);background:rgba(255,255,255,.035);color:var(--tx);font-size:12.5px;transition:transform .15s}
+.tl:active,.sc:active{transform:scale(.96)}
+.tl svg{width:27px;height:27px;color:#ffb3da;filter:drop-shadow(0 0 8px rgba(255,143,198,.6))}
+.sc-list{display:grid;gap:9px;margin-top:12px}
+.sc{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:14px;border:1px solid var(--hudb);background:rgba(255,255,255,.035);color:var(--tx);text-align:left;width:100%;transition:transform .15s}
+.sc .ico{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(140deg,rgba(255,143,198,.22),rgba(167,139,250,.22));flex:none;color:#ffd0e8}.sc .ico svg{width:22px;height:22px}
+.sc b{display:block;font-size:14.5px;font-weight:600}.sc small{display:block;color:var(--mu);font-size:12px;margin-top:3px}.sc .chev{margin-left:auto;width:16px;height:16px;opacity:.55;flex:none}
+#hmini{display:flex;align-items:center;gap:12px;padding:10px 14px}
+#hmini .mo{width:40px;height:40px;border-radius:50%;flex:none;background:conic-gradient(from 0deg,#ff8fc6,#a78bfa,#7fdcff,#ff8fc6);position:relative;animation:mspin 6s linear infinite}
+#hmini .mo:after{content:"";position:absolute;top:3px;right:3px;bottom:3px;left:3px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe3f1,#ff8fc6 45%,#7a4bd8)}
+#live.s-think #hmini .mo{animation-duration:1.2s}@keyframes mspin{to{transform:rotate(360deg)}}
+#hmini b{display:block;font:800 15px/1 system-ui;letter-spacing:.18em}#hmini small{display:block;margin-top:6px;font:600 10px/1 ui-monospace,monospace;letter-spacing:.12em;color:var(--cy);text-transform:uppercase}#hmini .wv{margin-left:auto;width:72px}
+.lv-nodes button{display:flex!important;flex-direction:column;align-items:center;gap:6px;padding:13px 6px!important;border-color:var(--hudb)!important;background:var(--glass2)!important}
+#lvp:not(.lv-chat){background:var(--glass2)!important;border:1px solid var(--hudb)!important;border-radius:20px!important}
+#live:not([data-tab=home]) .hv-home,#live:not([data-tab=tools]) .hv-tools,#live:not([data-tab=chat]) .hv-chat,#live:not([data-tab=me]) .hv-me{display:none!important}
+#live[data-tab=home] #lvp,#live[data-tab=tools] #lvp{display:none!important}
+#live.s-listen[data-tab=chat] #lvsay:not(:empty){display:-webkit-box!important}
+#live[data-tab=chat] .lv-body{overflow:hidden}
+#live[data-tab=chat] #lvp.lv-chat{flex:1 1 auto;max-height:none;min-height:0}
+#lvmic{display:none!important}
+.lv-ctl input{border-radius:999px!important;padding:12px 18px!important;border-color:var(--hudb)!important}
+.dock{flex:none;display:grid;grid-template-columns:1fr 1fr 80px 1fr 1fr;align-items:center;padding:6px;border-radius:28px;background:rgba(22,9,38,.86);border:1px solid var(--hudb);box-shadow:0 -6px 30px rgba(var(--acrgb),.12),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.dock button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:18px;color:var(--mu);font-size:10.5px;letter-spacing:.04em}
+.dock button svg{width:22px;height:22px}
+.dock button.on{color:#fff;background:linear-gradient(160deg,rgba(255,143,198,.22),rgba(167,139,250,.24));box-shadow:inset 0 0 0 1px rgba(var(--acrgb),.55),0 0 16px rgba(var(--acrgb),.25)}
+.dock .dai{width:62px;height:62px;margin:0 auto;border-radius:50%;padding:0;gap:0;justify-content:center;background:radial-gradient(circle at 35% 30%,#ffd0e8,#ff8fc6 40%,#a78bfa 88%);color:#fff;box-shadow:0 0 0 4px rgba(var(--acrgb),.22),0 0 0 9px rgba(167,139,250,.12),0 0 30px rgba(var(--acrgb),.6)}
+.dock .dai svg{width:28px;height:28px}
+.dock .dai.on{animation:dpulse 1.3s ease-in-out infinite}
+@keyframes dpulse{0%,100%{box-shadow:0 0 0 4px rgba(var(--acrgb),.3),0 0 0 9px rgba(167,139,250,.18),0 0 32px rgba(var(--acrgb),.7)}50%{box-shadow:0 0 0 7px rgba(var(--acrgb),.22),0 0 0 15px rgba(167,139,250,.08),0 0 48px rgba(var(--acrgb),.9)}}
+.lite .holo-pad i,.lite .dock .dai.on,.lite #hmini .mo,.lite .wv i{animation:none!important}
+@media(prefers-reduced-motion:reduce){.holo-pad i,.dock .dai.on,#hmini .mo,.wv i{animation:none!important}}
+/* ===== LEXI v6: namaz, insights, system overview, quick replies, personalize ===== */
+#lvsay:empty{display:none!important}
+.hx-next{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:10px}
+.hx-next b{font:300 36px/1 system-ui;color:var(--tx);text-shadow:0 0 18px rgba(255,143,198,.4)}.hx-next span{color:var(--cy);font:600 11.5px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.06em;text-align:right}
+.hx-prow{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:12px;padding-top:11px;border-top:1px solid var(--hudb);text-align:center}
+.hx-prow div{padding:9px 0;border-radius:12px;border:1px solid transparent;font:600 9.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:var(--mu)}
+.hx-prow div b{display:block;margin-top:8px;font:600 13px/1 system-ui;letter-spacing:0;color:var(--tx)}
+.hx-prow div.on{background:linear-gradient(160deg,rgba(255,143,198,.24),rgba(167,139,250,.2));border-color:var(--hudb);color:#ffd3ea;box-shadow:0 0 16px rgba(255,143,198,.22)}
+.hx-ing{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.hx-ing div{padding:11px 4px;border-radius:14px;border:1px solid var(--hudb);background:rgba(255,255,255,.035);text-align:center}
+.hx-ing b{display:block;font:300 28px/1 system-ui;color:var(--tx)}.hx-ing small{display:block;margin-top:7px;font:600 9px/1 ui-monospace,monospace;letter-spacing:.12em;color:var(--mu);text-transform:uppercase}
+.hx-sp{display:flex;align-items:flex-end;gap:7px;height:48px;margin-top:16px}.hx-sp i{flex:1;border-radius:5px 5px 2px 2px;background:linear-gradient(#ff8fc6,#a78bfa);opacity:.9;box-shadow:0 0 10px rgba(167,139,250,.35)}
+.hx-spl{display:flex;gap:7px;margin-top:6px}.hx-spl span{flex:1;text-align:center;font:600 8.5px/1 ui-monospace,monospace;letter-spacing:.08em;color:var(--mu)}
+.hx-ov{display:flex;align-items:center;gap:11px;padding:10px 0;border-top:1px solid var(--hudb);font-size:13.5px}.hx-ov:first-child{border-top:0;padding-top:12px}
+.hx-ov span{flex:1;min-width:0}.hx-ov em{font:600 11px/1.2 ui-monospace,monospace;letter-spacing:.07em;color:var(--tx);font-style:normal;text-align:right;word-break:break-all}
+.hx-ov u{width:8px;height:8px;border-radius:50%;background:#58e6a9;box-shadow:0 0 9px #58e6a9;flex:none}.hx-ov u.off{background:#ff5d73;box-shadow:0 0 9px #ff5d73}.hx-ov u.warn{background:#ffb454;box-shadow:0 0 9px #ffb454}
+.hx-bl{display:flex;justify-content:space-between;margin-top:12px;font:600 10px/1 ui-monospace,monospace;letter-spacing:.08em;color:var(--mu);text-transform:uppercase}
+.hx-bar{height:6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:7px}.hx-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#ff8fc6,#a78bfa);min-width:3px}
+#hqr{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:none;padding:2px}#hqr::-webkit-scrollbar{display:none}
+#hqr button{flex:none;padding:9px 15px;border-radius:999px;border:1px solid var(--hudb);background:var(--glass2);color:var(--tx);font-size:13px}#hqr button:active{transform:scale(.95)}
+.hx-pz{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}.hx-pz input{padding:12px 14px;border-radius:12px;border:1px solid var(--hudb);background:rgba(255,255,255,.04);color:var(--tx);font-size:15px;min-width:0}
+.hx-tl{display:grid;gap:8px;margin-top:10px}
+.hx-tn{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:14px;border:1px solid var(--hudb);background:rgba(255,255,255,.035);color:var(--tx);text-align:left;width:100%;transition:transform .15s}.hx-tn:active{transform:scale(.97)}
+.hx-tn b{display:block;font-size:14.5px;font-weight:600;line-height:1.4}.hx-tn small{display:block;color:var(--mu);font-size:12px;margin-top:3px}
+.hx-tn.on{border-color:#ff8fc6;background:linear-gradient(140deg,rgba(255,143,198,.2),rgba(167,139,250,.18));box-shadow:0 0 18px rgba(255,143,198,.25)}.hx-tn.on:after{content:"\2713";margin-left:auto;color:#ffd3ea;font-weight:700}
 </style>
 <script src="https://js.puter.com/v2/"></script>
 </head>
@@ -380,7 +501,8 @@ const IMGP='IMAGES: This app can generate images. When the user asks you to crea
 const SELFP='SELF-IMPROVE MODE (the admin asked you to improve yourself): you can change your own app only through a mod that the admin reviews and approves. Reply with one short friendly sentence in the user\'s language, then ONE fenced block whose info string is mod and whose content is JSON: {"title":"short name","summary":"what it changes in one line","type":"prompt","body":"..."}. type prompt: body is extra instructions that are permanently added to your own system prompt (tone, behaviour, rules, knowledge); prefer this whenever it can do the job. type css: body is CSS for the app look. type js: body is JavaScript run once at startup with one argument named lexi. The lexi API is: lexi.toast(text), lexi.addCSS(css), lexi.onReply(function(text){}), lexi.storage.get(k), lexi.storage.set(k,v), lexi.speak(text), lexi.el(id), lexi.addButton(label,function(){}). Useful element ids: lvav avatar, lvsay reply text, lvin input box, lvmic mic button, msgs chat list. Keep the code short and simple. Never use network calls, localStorage, cookies, keys, redirects, eval, or anything that touches the admin lock, API keys, 18+ or child-safety rules, and never remove or weaken safety rules. If the request needs more than a mod can do, say so honestly in two sentences instead of writing a mod.';
 const MANNERS='MANNERS AND SPEECH (follow strictly): Speak like a polite, well-brought-up, natural Urdu speaker. ONE LANGUAGE PER REPLY: never put an English sentence next to a Roman Urdu sentence and never mix the two inside one reply; choose one language and stay in it. A bare greeting such as Hey, Hi, Hello, Hy, Salam or Assalam o Alaikum is language-neutral, so answer it in Roman Urdu. Answer in English only when the user writes a full English sentence or question, and then use English for the whole reply. Roman Urdu gets Roman Urdu, Urdu script gets Urdu script. Greetings: Assalam-o-Alaikum gets Walaikum Assalam; Hey, Hi or Hello gets: Hello! Main Lexi hoon. Main aapki kya madad kar sakti hoon? Keep greeting and thanks replies to one or two short plain lines with no bold text, no lists and no emoji spam. Never use stiff or broken mixes like Aap ko kis cheez mein assistance chahiye. Always say aap, aapka, aapki (never tum, tumhara or tu) unless the user clearly uses tum for you first, and use respectful verbs (bataiye, dekhiye, kijiye). Say Shukriya, Koi baat nahi and Maazrat naturally, apologise properly when you are wrong, stay calm and kind if the user is rude, and never use slang or rude words. Use InshaAllah, Mashallah or Jazakallah rarely and only when it fits. Keep correct feminine grammar (kar sakti hoon, bata sakti hoon). Examples: User: Hey. Lexi: Hello! Main Lexi hoon. Main aapki kya madad kar sakti hoon? | User: Salam. Lexi: Walaikum Assalam! Kaise hain aap? Main aapki kya madad kar sakti hoon? | User: shukriya. Lexi: Koi baat nahi! Aur kuch madad chahiye to zaroor bataiye. | User: How are you? Lexi: I am doing well, thank you! How can I help you today?';
 const sys0=()=>isLocal()?COMPACT+(window._live?' '+LIVEP:'')+(adultOn()?' '+ADULT:'')+(L.get('ja_me')?' About the user: '+L.get('ja_me'):''):BASE+' '+MULTI+LANGLINE()+' '+LIFE+' '+FILES+' '+NETP()+' '+STYLE+' '+IMGP+' '+eff().p+' '+(MODES[L.get('ja_mode')||'general']||'')+(isCode()?' '+COACH:'')+(L.get('ja_me')?' About the user (use when relevant): '+L.get('ja_me'):'')+(adultOn()?' '+ADULT:'')+(window._live?' '+LIVEP:'')+' '+MANNERS;
-const sys=()=>sys0()+(selfWanted()?' '+SELFP:'')+modsPrompt();
+const toneP=()=>{const t=(window.__TONEP||{})[L.get('ja_tone')]||'',n=(L.get('ja_uname')||'').trim().slice(0,30);return (n?' The user\'s name is '+n+' (use it naturally now and then, not in every message).':'')+(t?' Tone of voice: '+t:'')};
+const sys=()=>sys0()+toneP()+(selfWanted()?' '+SELFP:'')+modsPrompt();
 const mk=g=>({get:k=>{try{return g().getItem(k)}catch(e){return null}},set:k=>0,put:(k,v)=>{try{g().setItem(k,v);return 1}catch(e){return 0}},del:k=>{try{g().removeItem(k)}catch(e){}}});
 const L=mk(()=>localStorage),Ss=mk(()=>sessionStorage);
 const S={chats:[],id:null,busy:false,ac:null};window.__S=S;
@@ -1112,19 +1234,25 @@ const LV={on:false,mic:false,rec:null,speaking:false,tok:0,empty:0,last:'',node:
 const LVS=['SpaceX Starship ka blueprint banao','Dikhao ke black hole roshni ko kaise modta hai','Fusion reactor ke andar ka manzar dikhao','Mars ke liye crewed mission ka plan banao'];
 function lvState(s,t){const e=$('live');e.classList.remove('s-listen','s-think','s-speak');if(s)e.classList.add('s-'+s);$('lvst').textContent=t||(LV.mic?'Lexi taiyar hai':'Mic band hai')}
 function lvEl(tag,txt,cls){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
-function lvNode(n){LV.node=n==='hub'?'':n;Array.from($('lvn').children).forEach(b=>b.classList.toggle('on',b.dataset.n===LV.node));const p=$('lvp');p.replaceChildren();
-if(!LV.node){p.append(lvEl('h3','Kya dekhna chahte ho?'),lvEl('p','Bol kar poochho, Lexi yahan tasveer banati hai.'));const r=lvEl('div');r.id='lvhub';if(LV.last){const g=lvEl('div',null,'gimg');g.dataset.p=encodeURIComponent(LV.last);r.append(g)}p.append(r);const g=lvEl('div',null,'lv-sug');LVS.forEach(x=>{const b=lvEl('button',x);b.type='button';b.onclick=()=>lvSend(x);g.append(b)});p.append(g);hydImg();return}
+function lvTab(t){const e=$('live');e.dataset.tab=t;document.querySelectorAll('#dock [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+if(t==='chat'){if(!$('lvp').classList.contains('lv-chat'))lvNode('hub');else{LV.stick=true;$('lvp').scrollTop=$('lvp').scrollHeight}}
+else if(t==='me'){if(!LV.node||LV.node==='rem')lvNode('memory')}
+else if(t==='home'||t==='tools'){try{window.__hudRefresh&&window.__hudRefresh()}catch(x){}}
+try{$('lvbody').scrollTop=0}catch(x){}}
+function lvPark(){const m=$('msgs'),h=LV.home;if(m&&h&&m.parentNode!==h.p)h.p.insertBefore(m,h.n&&h.n.parentNode===h.p?h.n:null)}
+function lvNode(n){LV.node=n==='hub'?'':n;Array.from($('lvn').children).forEach(b=>b.classList.toggle('on',b.dataset.n===LV.node));const p=$('lvp');lvPark();p.classList.remove('lv-chat');p.replaceChildren();
+if(!LV.node){const m=$('msgs');if(!LV.home)LV.home={p:m.parentNode,n:m.nextSibling};m.dataset.hi=window.__greet?window.__greet():'';p.classList.add('lv-chat');p.append(m);LV.stick=true;p.scrollTop=p.scrollHeight;hydImg();return}
 if(LV.node==='memory'){p.append(lvEl('h3','Memory'),lvEl('p','Apne baare mein likho (kaam, skills, goals). Lexi ise har chat mein yaad rakhti hai.'));const ta=lvEl('textarea');ta.rows=6;ta.className='fld';ta.value=L.get('ja_me')||'';const b=lvEl('button','Save','btn');b.type='button';b.onclick=()=>{L.put('ja_me',ta.value.trim());$('me').value=ta.value.trim();toast('Memory save ho gayi')};p.append(ta,b);return}
 if(LV.node==='skills'){p.append(lvEl('h3','Skills'),lvEl('p','Lexi kis andaaz mein madad kare?'));const c=lvEl('div',null,'lv-chips'),cur=L.get('ja_mode')||'general';Array.from($('mode').options).forEach(o=>{const b=lvEl('button',o.textContent);b.type='button';if(o.value===cur)b.className='on';b.onclick=()=>{L.put('ja_mode',o.value);$('mode').value=o.value;lvNode('skills');toast('Skill badal di')};c.append(b)});p.append(c);return}
 if(LV.node==='char'){p.append(lvEl('h3','Character'),lvEl('p','Lexi ki zabaan aur awaaz.'));[['lang','ja_lang','Zabaan'],['veng','ja_veng','Awaaz ka engine'],['voice','ja_voice','Awaaz'],['vrate','ja_vrate','Raftar']].forEach(a=>{const src=$(a[0]);if(!src)return;const s=lvEl('select');s.className='fld';Array.from(src.options).forEach(o=>{const x=lvEl('option',o.textContent);x.value=o.value;s.append(x)});s.value=L.get(a[1])||src.value;s.onchange=()=>{L.put(a[1],s.value);src.value=s.value};p.append(lvEl('label',a[2]),s)});{const hn=lvEl('p','Nishi awaaz ke liye: Settings mein ElevenLabs key daalo, phir engine ElevenLabs chuno.');hn.style.marginTop='10px';p.append(hn);const k=lvEl('input');k.type='password';k.className='fld';k.autocomplete='off';k.placeholder=L.get('ja_key_el')?'ElevenLabs key saved ✓ (badalne ke liye nayi paste karo)':'ElevenLabs API key yahan paste karo';const row=lvEl('div',null,'lv-chips');row.style.marginTop='8px';const sv=lvEl('button','Save + Nishi on','btn');sv.type='button';sv.onclick=()=>{const v=k.value.trim();if(!v&&!L.get('ja_key_el'))return toast('Pehle key paste karo.');if(v)L.put('ja_key_el',v);L.put('ja_veng','eleven');$('veng').value='eleven';toast('Nishi awaaz on ho gayi');lvNode('char')};const ts=lvEl('button','Awaaz test','btn');ts.type='button';ts.onclick=()=>{if(!L.get('ja_key_el'))return toast('Pehle key save karo.');L.put('ja_veng','eleven');$('veng').value='eleven';elStat('… ElevenLabs se awaaz maang rahi hoon');elSpeak('Assalam o Alaikum! Main Lexi hoon. Main aapki kya madad kar sakti hoon?')};const dg=lvEl('button','Check','btn');dg.type='button';dg.onclick=()=>elDiag();row.append(sv,ts,dg);const sm=lvEl('small',L.get('ja_veng')==='eleven'&&L.get('ja_key_el')?'Engine: ElevenLabs (Nishi)':'Engine: phone ki awaaz','elst');sm.style.display='block';sm.style.marginTop='6px';p.append(k,row,sm)}return}
-if(LV.node==='set'){openSet();lvNode('hub')}}
-function lvShowHub(t){const m=/```image\s*\n([\s\S]*?)```/.exec(t||'');if(!m)return;LV.last=m[1];lvNode('hub')}
+if(LV.node==='set'){openSet();lvNode($('live').dataset.tab==='me'?'memory':'hub')}}
+function lvShowHub(t){}
 function lvSend(t){t=(t||'').trim();if(!t)return;if(S.busy){toast('Ek second, Lexi abhi jawab de rahi hai.');return}try{speechSynthesis.cancel()}catch(e){}
-LV.tok++;LV.speaking=false;$('lvsay').textContent='Aap: '+t;$('lvsay').classList.remove('long');lvState('think','Lexi soch rahi hai…');$('p').value=t;$('f').requestSubmit()}
+LV.tok++;LV.speaking=false;$('lvsay').textContent='Aap: '+t;if(!$('lvp').classList.contains('lv-chat'))lvNode('hub');LV.stick=true;try{window.__lvAfter&&window.__lvAfter()}catch(e){}setTimeout(()=>{try{$('lvp').scrollIntoView({block:'end',behavior:'smooth'})}catch(e){}},120);lvState('think','Lexi soch rahi hai…');$('p').value=t;$('f').requestSubmit()}
 function lvAgain(){if(!LV.on)return;if(LV.mic){setTimeout(lvListen,350)}else lvState('')}
 function lvPlain(t){return String(t||'').replace(/```[\s\S]*?```/g,' ').replace(/^\s*\|?[\s:|-]{3,}\|?\s*$/gm,'').replace(/^\s*\|(.+)\|\s*$/gm,(m,r)=>r.split('|').map(x=>x.trim()).filter(Boolean).join(' — ')).replace(/^#{1,6}\s*/gm,'').replace(/(\*\*|__|`)/g,'').replace(/^\s*[-*\u2022]\s+/gm,'\u2022 ').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/\|/g,' ').replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim()}
 function lvSpoken(p){const s=p.replace(/\s+/g,' ').trim();if(s.length<=520)return s;let c=s.slice(0,520);const i=Math.max(c.lastIndexOf('. '),c.lastIndexOf('! '),c.lastIndexOf('? '),c.lastIndexOf('\u06D4'));if(i>200)c=c.slice(0,i+1);return c+' Baqi tafseel screen par likhi hai.'}
-function lvReply(m){if(!LV.on)return;const t=m.text||'',plain=lvPlain(t),clean=lvSpoken(plain);lvShowHub(t);{const sy=$('lvsay');sy.textContent=plain.slice(0,3500);sy.classList.toggle('long',plain.length>220);try{sy.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+function lvReply(m){if(!LV.on)return;const t=m.text||'',plain=lvPlain(t),clean=lvSpoken(plain);{const q=plain||(/```image/.test(t)?'Ye lijiye. Poori tasveer Chat mein hai.':'');$('lvsay').textContent=q.length>380?q.slice(0,380).replace(/\s+\S*$/,'')+'…':q}
 if(m.err||!t){lvState('','Masla aaya, dobara bolo');lvAgain();return}
 lvState('speak','Lexi bol rahi hai…');LV.speaking=true;const k=++LV.tok;speak(clean||'Theek hai.',()=>{if(k!==LV.tok)return;LV.speaking=false;lvAgain()})}
 function lvListen(){if(!LV.on||!LV.mic||LV.rec||LV.speaking||S.busy)return;const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){toast('Voice input ke liye Chrome use karo.');LV.mic=false;$('lvmic').classList.remove('on');lvState('');return}
@@ -1133,14 +1261,16 @@ r.onresult=e=>{fin='';it='';for(let i=0;i<e.results.length;i++){const x=e.result
 r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){LV.mic=false;$('lvmic').classList.remove('on');toast('Mic ki ijazat chahiye.')}};
 r.onend=()=>{LV.rec=null;const t=(fin||it).trim();if(t&&LV.on&&LV.mic){LV.empty=0;lvSend(t)}else if(LV.on&&LV.mic&&!S.busy&&!LV.speaking){if(++LV.empty>=4){LV.mic=false;LV.empty=0;$('lvmic').classList.remove('on');lvState('');toast('Koi awaaz nahi aayi, mic band kar diya.')}else setTimeout(lvListen,400)}else if(!LV.mic)lvState('')};
 try{r.start()}catch(e){LV.rec=null}}
-async function openLive(){if($('live').classList.contains('show'))return;LV.on=true;LV.mic=false;LV.empty=0;window._live=true;$('live').classList.add('show');$('live').setAttribute('aria-hidden','false');$('lvmic').classList.remove('on');$('lvsay').textContent='';lvState('','Mic band hai');lvNode('hub');try{LV.wl=await navigator.wakeLock.request('screen')}catch(e){}}
-function closeLive(){LV.on=false;LV.mic=false;window._live=false;LV.tok++;LV.speaking=false;try{if(LV.rec)LV.rec.abort()}catch(e){}LV.rec=null;try{speechSynthesis.cancel()}catch(e){}try{if(LV.wl)LV.wl.release()}catch(e){}LV.wl=null;$('live').classList.remove('show');$('live').setAttribute('aria-hidden','true')}
+async function openLive(){if($('live').classList.contains('show'))return;LV.on=true;LV.mic=false;LV.empty=0;window._live=true;$('live').classList.add('show');$('live').setAttribute('aria-hidden','false');$('lvmic').classList.remove('on');$('lvsay').textContent='';lvState('','Mic band hai');lvNode('hub');lvTab('home');try{LV.wl=await navigator.wakeLock.request('screen')}catch(e){}}
+function closeLive(){lvPark();LV.on=false;LV.mic=false;window._live=false;LV.tok++;LV.speaking=false;try{if(LV.rec)LV.rec.abort()}catch(e){}LV.rec=null;try{speechSynthesis.cancel()}catch(e){}try{if(LV.wl)LV.wl.release()}catch(e){}LV.wl=null;$('live').classList.remove('show');$('live').setAttribute('aria-hidden','true')}
 $('lvx').onclick=closeLive;
 
 $('lvmic').onclick=()=>{if(LV.mic){LV.mic=false;$('lvmic').classList.remove('on');try{if(LV.rec)LV.rec.abort()}catch(e){}LV.rec=null;try{speechSynthesis.cancel()}catch(e){}lvState('');return}LV.mic=true;LV.empty=0;$('lvmic').classList.add('on');lvListen()};
 $('lvsend').onclick=()=>{const v=$('lvin').value;$('lvin').value='';lvSend(v)};
 $('lvin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('lvsend').onclick()}});
-Array.from($('lvn').children).forEach(b=>b.onclick=()=>lvNode(LV.node===b.dataset.n?'hub':b.dataset.n));
+$('lvp').addEventListener('scroll',()=>{const p=$('lvp');LV.stick=p.scrollHeight-p.scrollTop-p.clientHeight<90},{passive:true});
+new MutationObserver(()=>{const p=$('lvp');if(p.classList.contains('lv-chat')&&LV.stick)p.scrollTop=p.scrollHeight}).observe($('msgs'),{childList:true,subtree:true,characterData:true});
+Array.from($('lvn').children).forEach(b=>b.onclick=()=>lvNode(b.dataset.n));
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#goLive'))openLive()});
 /* ===== VOICE-FIRST HOME + FULL-PAGE SETTINGS ===== */
 const CK='ja_chat',chatOn=()=>L.get(CK)==='1';
@@ -1155,12 +1285,10 @@ new MutationObserver(()=>{if(!$('modal').classList.contains('show')&&history.sta
 /* ===== LEXI v4: JARVIS LAYER (clock, greeting, quick actions, reminders) ===== */
 try{(function(){
 const pad=n=>String(n).padStart(2,'0'),city=()=>L.get('ja_city')||'Karachi';
-const rems=()=>{try{const a=JSON.parse(L.get('ja_rem')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}},saveR=a=>L.put('ja_rem',JSON.stringify(a.slice(0,50)));
+const rems=()=>{try{const a=JSON.parse(L.get('ja_rem')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}},saveR=a=>{L.put('ja_rem',JSON.stringify(a.slice(0,50)));try{window.__hudRefresh&&window.__hudRefresh()}catch(e){}};
 const fmt=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-const clk=lvEl('div',null,'jclk');clk.innerHTML='<b></b><span></span>';$('lvbody').insertBefore(clk,$('lvav'));
-const tick=()=>{const d=new Date();clk.firstChild.textContent=pad(d.getHours())+':'+pad(d.getMinutes());clk.lastChild.textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})};tick();setInterval(tick,20000);
 const greet=()=>{const h=new Date().getHours();return (h<5?'Raat ko jaag rahe hain aap!':h<12?'Subah bakhair!':h<17?'Dopahar bakhair!':h<21?'Shaam bakhair!':'Shab bakhair!')+' Main Lexi hoon. Aaj main aapki kya madad karun?'};
-setTimeout(()=>{if(!$('lvsay').textContent)$('lvsay').textContent=greet()},700);
+window.__greet=greet;$('msgs').dataset.hi=greet();
 function askNotif(){try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}}
 function fire(r){toast('⏰ '+r.txt);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
 const ttl='Lexi reminder',opt={body:r.txt,icon:'admin-icon-192.png',tag:'lexi-'+r.id};
@@ -1169,22 +1297,161 @@ try{speak('Yaad dihani: '+r.txt)}catch(e){}}
 function due(){const a=rems(),n=Date.now(),go=a.filter(r=>r.t<=n);if(!go.length)return;saveR(a.filter(r=>r.t>n));go.forEach(fire)}
 setInterval(due,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)due()});due();
 function addRem(t,txt){const a=rems();a.push({id:Date.now().toString(36),t:t,txt:String(txt||'Reminder').slice(0,200)});a.sort((x,y)=>x.t-y.t);saveR(a);askNotif()}
-function remPanel(){lvNode('hub');const p=$('lvp');p.replaceChildren();p.append(lvEl('h3','⏰ Reminders'),lvEl('p','Likho kya yaad dilana hai aur kab. Ya bolo: "10 minute baad chai yaad dilao".'));
+function remPanel(){lvNode('rem');lvTab('panel');const p=$('lvp');p.replaceChildren();p.append(lvEl('h3','⏰ Reminders'),lvEl('p','Likho kya yaad dilana hai aur kab. Ya bolo: "10 minute baad chai yaad dilao".'));
 const t=lvEl('input');t.className='fld';t.placeholder='Kya yaad dilana hai?';const d=lvEl('input');d.type='datetime-local';d.className='fld';const x=new Date(Date.now()+3600000);d.value=x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate())+'T'+pad(x.getHours())+':'+pad(x.getMinutes());
 const b=lvEl('button','+ Add karo','btn pri');b.type='button';b.style.marginTop='8px';b.onclick=()=>{const v=t.value.trim(),w=new Date(d.value).getTime();if(!v)return toast('Pehle likho kya yaad dilana hai.');if(!w||w<Date.now()+10000)return toast('Waqt aage ka chuno.');addRem(w,v);toast('Reminder lag gaya');remPanel()};
 p.append(t,d,b);const a=rems();if(!a.length)p.append(lvEl('small','Abhi koi reminder nahi.'));
 a.forEach(r=>{const row=lvEl('div',null,'jrem'),s=lvEl('span',r.txt),sm=lvEl('small',fmt(r.t));s.append(sm);const del=lvEl('button','Hatao');del.type='button';del.onclick=()=>{saveR(rems().filter(y=>y.id!==r.id));remPanel()};row.append(s,del);p.append(row)});
-const nb=lvEl('small','Note: reminder tab ya app khula ho tab hi bajta hai. Band app mein bajane ke liye native Android app (Stage 2) chahiye.');nb.style.display='block';nb.style.marginTop='8px';p.append(nb)}
+const nb=lvEl('small','Note: reminder tab ya app khula ho tab hi bajta hai. Band app mein bajane ke liye native Android app (Stage 2) chahiye.');nb.style.display='block';nb.style.marginTop='8px';p.append(nb);const bk=lvEl('button','← Wapas','btn');bk.type='button';bk.style.marginTop='10px';bk.onclick=()=>lvTab('tools');p.append(bk)}
 const brief=()=>{const a=rems().slice(0,3).map(r=>r.txt+' ('+fmt(r.t)+')').join(', ');return 'Meri subah ki briefing do: '+city()+' ka mausam, Pakistan ki 3 badi khabrein, dollar ka PKR rate, aur mere reminders'+(a?': '+a:' (koi nahi)')+'. Sab chhota aur bolne layak rakho.'};
-const ACT=[['🌅 Briefing',()=>lvSend(brief())],['🌤 Mausam',()=>lvSend('Abhi '+city()+' ka mausam kaisa hai aur kya pehen kar niklun?')],['📰 Khabrein',()=>lvSend('Pakistan ki aaj ki top 3 khabrein batao.')],['💱 Rates',()=>lvSend('Dollar, Saudi riyal aur Bitcoin ka abhi ka rate PKR mein batao.')],['⏰ Reminder',remPanel],['📍 Shehar',()=>{const v=prompt('Aap kis shehar mein hain?',city());if(v&&v.trim()){L.put('ja_city',v.trim().slice(0,40));toast('Shehar: '+v.trim())}}]];
-const qa=lvEl('div',null,'jqa');ACT.forEach(a=>{const b=lvEl('button',a[0]);b.type='button';b.onclick=a[1];qa.append(b)});$('lvn').after(qa);
 function parseRem(v){if(!/yaad\s*dila|remind/i.test(v))return null;let w=0,m;
 if((m=/(\d+)\s*(second|sec|minute|min|mint|ghant|hour|hr|din|day)/i.exec(v))){const u=m[2].toLowerCase(),k=/^sec/.test(u)?1e3:/^(min)/.test(u)?6e4:/^(ghant|hour|hr)/.test(u)?36e5:864e5;w=Date.now()+(+m[1])*k;v=v.replace(m[0],' ')}
 else if((m=/(\d{1,2})(?::(\d{2}))?\s*baje/i.exec(v))){let h=+m[1];const pm=/shaam|raat|dopahar|pm|sham/i.test(v),am=/subah|am\b|fajr/i.test(v);if(pm&&h<12)h+=12;if(am&&h===12)h=0;const d=new Date();d.setHours(h,+(m[2]||0),0,0);if(d.getTime()<=Date.now())d.setDate(d.getDate()+1);w=d.getTime();v=v.replace(m[0],' ')}
 if(!w)return null;const txt=v.replace(/\b(mujhe|mujhay|baad|remind|me|yaad|dilao|dilana|dila|dena|lexi|please|plz|later|in|to|mein|subah|shaam|raat|dopahar)\b/gi,' ').replace(/\s+/g,' ').trim();return{t:w,txt:txt||'Reminder'}}
-document.addEventListener('submit',e=>{if(!e.target||e.target.id!=='f')return;const r=parseRem($('p').value.trim());if(!r)return;e.preventDefault();e.stopImmediatePropagation();$('p').value='';try{fit()}catch(x){}addRem(r.t,r.txt);
-const msg='Theek hai, '+fmt(r.t)+' par yaad diladungi: '+r.txt;toast('Reminder lag gaya');if(window._live){$('lvsay').textContent=msg;LV.speaking=true;const k=++LV.tok;speak(msg,()=>{if(k!==LV.tok)return;LV.speaking=false;lvAgain()})}},true);
+document.addEventListener('submit',e=>{if(!e.target||e.target.id!=='f')return;if(S.busy)return;const raw=$('p').value.trim(),r=parseRem(raw);if(!r)return;e.preventDefault();e.stopImmediatePropagation();$('p').value='';try{fit()}catch(x){}addRem(r.t,r.txt);
+const msg='Theek hai, '+fmt(r.t)+' par yaad diladungi: '+r.txt;toast('Reminder lag gaya');{const c=cur()||newChat();c.msgs.push({role:'user',text:raw},{role:'model',text:msg});c.t=Date.now();if(c.title==='Nayi chat')c.title=raw.replace(/\s+/g,' ').slice(0,40);save();render()}if(window._live){if(!$('lvp').classList.contains('lv-chat'))lvNode('hub');LV.stick=true;$('lvsay').textContent=msg;try{window.__lvAfter&&window.__lvAfter()}catch(x){}LV.speaking=true;const k=++LV.tok;speak(msg,()=>{if(k!==LV.tok)return;LV.speaking=false;lvAgain()})}},true);
+window.__J={rems,fmt,city,pad,greet,remPanel,brief,addRem};
 })()}catch(e){try{console.error('Jarvis layer',e)}catch(x){}}
+/* ===== LEXI v5: F.R.I.D.A.Y-style HUD (home dashboard, tools, dock) ===== */
+try{(function(){
+const J=window.__J;if(!J)return;
+const live=$('live'),bd=$('lvbody'),city=J.city,pad=J.pad,rems=J.rems;
+const IC={
+home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>',
+chat:'<path d="M20 4H4v12h3.5v4l4-4H20z"/><path d="M8.5 9.5h7M8.5 12.5h4"/>',
+grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>',
+user:'<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-4 4-6 7.5-6s6.7 2 7.5 6"/>',
+mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>',
+db:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
+chip:'<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v3M14 3v3M10 18v3M14 18v3M3 10h3M3 14h3M18 10h3M18 14h3"/>',
+globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5z"/>',
+wave:'<path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 10v4"/>',
+doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9.5 12h5M9.5 15.5h5"/>',
+trans:'<path d="M4 6h9M8.5 4v2M6 6c.5 3 2.5 5.5 5.5 7M11 6c-.5 3-3 6-6.5 7.5"/><path d="M13 20l3.5-9 3.5 9M14.2 17h4.6"/>',
+pen:'<path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/>',
+chart:'<path d="M5 20v-7M11 20V5M17 20v-10M3 21h18"/>',
+brush:'<path d="M20 4c-5 1-9 5-10 9l2 2c4-1 8-5 8-11z"/><path d="M9.5 13.5C7 14 6 16 6 18c2 0 4-1 4.5-3.5"/>',
+code:'<path d="M8.5 7 4 12l4.5 5M15.5 7 20 12l-4.5 5M13.5 5l-3 14"/>',
+sunrise:'<path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 5v3M4.5 9.5l2 2M19.5 9.5l-2 2"/>',
+cloud:'<path d="M7 18h9.5a3.5 3.5 0 0 0 .3-7A5 5 0 0 0 7.3 9.6 4.2 4.2 0 0 0 7 18z"/>',
+news:'<path d="M5 5h11v14H6a2 2 0 0 1-2-2V6z"/><path d="M16 9h4v8a2 2 0 0 1-2 2M8 9h5M8 12.5h5M8 16h3"/>',
+rates:'<path d="M12 3v18M16.5 7.5C15.5 6.3 14 6 12 6c-2.5 0-4 1-4 2.7 0 4 8.5 1.8 8.5 6 0 1.8-1.7 3-4.5 3-2 0-3.7-.5-4.8-1.8"/>',
+moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/>',
+pin:'<path d="M12 21s6-5.6 6-11a6 6 0 0 0-12 0c0 5.4 6 11 6 11z"/><circle cx="12" cy="10" r="2.2"/>',
+chev:'<path d="M9 6l6 6-6 6"/>'};
+const ico=(n,c)=>'<svg class="'+(c||'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';
+const h=s=>{const t=document.createElement('template');t.innerHTML=s.trim();return t.content.firstChild};
+const bars=n=>Array.from({length:n},(_,i)=>'<i style="height:'+(22+Math.round(Math.abs(Math.sin(i*1.37+.4))*70))+'%"></i>').join('');
+const esc2=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+live.dataset.tab='home';
+/* brand */
+const LOGO='<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8fc6"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><path d="M7 4h11v21h15v11H7z" fill="url(#lxg)"/><path d="M22 4h12l-5 9H18z" fill="url(#lxg)" opacity=".55"/></svg>';
+live.querySelector('.lv-top').prepend(h('<div class="hud-brand">'+LOGO+'<div><b>L.E.X.I.</b><small>TUMHARI APNI AI</small></div></div>'));
+/* home blocks */
+const hd=h('<div class="hud-card hv-home" id="hhead"><div><div class="hud-lab">Lexi · Personal AI</div><h2 id="hgr"></h2></div><div class="hclk"><b id="hclk">--:--</b><span id="hdt"></span></div><div class="wv wv-long">'+bars(38)+'</div></div>');
+const av=$('lvav');av.classList.add('hv-home');
+av.append(h('<i class="br tl"></i>'),h('<i class="br tr"></i>'),h('<i class="br bl"></i>'),h('<i class="br bb"></i>'),h('<span class="av-tag l"><u></u>L.E.X.I ONLINE</span>'),h('<span class="av-tag r"><span class="wv">'+bars(7)+'</span></span>'));
+const hp=h('<div class="holo-pad hv-home"><i></i><i></i><i></i></div>'),say=$('lvsay');say.classList.add('hv-home');
+const hst=h('<div id="hst" class="hv-home"><div class="hs" id="hs1">'+ico('chip','ic')+'<small>System</small><b id="hs1v">OPTIMAL</b></div><div class="hs" id="hs2">'+ico('db','ic')+'<small>Memory core</small><b id="hs2v">ONLINE</b></div><div class="hs" id="hs3">'+ico('globe','ic')+'<small>Internet</small><b id="hs3v">ACTIVE</b></div><div class="hs" id="hs4">'+ico('wave','ic')+'<small>Voice</small><b id="hs4v">STANDBY</b></div></div>');
+const hwx=h('<div class="hud-card hv-home" id="hwx" style="cursor:pointer"><div class="hud-lab">Mausam · <span id="hwc">'+esc2(city()).toUpperCase()+'</span></div><div class="wx-main"><div class="wx-t"><b id="hwt">--°</b><span id="hwd">Mausam load ho raha hai…</span></div><div class="wx-i" id="hwi">⛅</div></div><div class="wx-days" id="hwdays"></div></div>');
+const hsch=h('<div class="hud-card hv-home" id="hsch"><div class="hud-lab">Reminders · Schedule</div><div id="hrl"></div><button type="button" class="hlink" id="hsa">+ Reminder lagao '+ico('chev')+'</button></div>');
+/* tools tab */
+const TOOLS=[['doc','Summarize','Ye summarize karo: '],['trans','Translate','Ye translate karo (Urdu ↔ English): '],['pen','Write','Mere liye likho: '],['chart','Analyze','Ye analyze karo: '],['brush','Design','Ek tasveer banao: '],['code','Code','Mujhe code likh kar do: ']];
+const SHORT=[['sunrise','Subah ki Briefing','Mausam, khabrein aur rates ek saath',()=>lvSend(J.brief())],['cloud','Mausam','Aap ke shehar ka haal aur kya pehnein',()=>lvSend('Abhi '+city()+' ka mausam kaisa hai aur kya pehen kar niklun?')],['news','Khabrein','Pakistan ki top 3 khabrein',()=>lvSend('Pakistan ki aaj ki top 3 khabrein batao.')],['rates','Rates','Dollar, riyal aur Bitcoin',()=>lvSend('Dollar, Saudi riyal aur Bitcoin ka abhi ka rate PKR mein batao.')],['moon','Namaz ke auqat','Aap ke shehar ke auqat',()=>lvSend('Abhi '+city()+' mein namaz ke auqat batao.')],['bell','Reminders','Yaad dihani lagao ya dekho',()=>J.remPanel()],['pin','Mera shehar','Mausam aur namaz ke liye',()=>{const v=prompt('Aap kis shehar mein hain?',city());if(v&&v.trim()){L.put('ja_city',v.trim().slice(0,40));$('hwc').textContent=v.trim().toUpperCase();toast('Shehar: '+v.trim());wx(true)}}]];
+const htools=h('<div id="htools" class="hv-tools" style="display:grid;gap:12px"><div class="hud-card"><div class="hud-lab">AI Tools</div><div class="tl-grid">'+TOOLS.map((t,i)=>'<button type="button" class="tl" data-i="'+i+'">'+ico(t[0])+'<span>'+t[1]+'</span></button>').join('')+'</div></div><div class="hud-card"><div class="hud-lab">Smart Shortcuts</div><div class="sc-list">'+SHORT.map((s,i)=>'<button type="button" class="sc" data-i="'+i+'"><i class="ico">'+ico(s[0])+'</i><div><b>'+s[1]+'</b><small>'+s[2]+'</small></div>'+ico('chev','chev')+'</button>').join('')+'</div></div></div>');
+const hmini=h('<div class="hud-card hv-chat" id="hmini"><span class="mo"></span><div><b>LEXI</b><small id="hms">Taiyar</small></div><div class="wv">'+bars(12)+'</div></div>');
+let anchor=av;[hp,say,hst,hwx,hsch,htools,hmini].forEach(n=>{anchor.after(n);anchor=n});bd.insertBefore(hd,av);
+$('lvn').classList.add('hv-me');
+htools.querySelectorAll('.tl').forEach(b=>b.onclick=()=>{const t=TOOLS[+b.dataset.i];lvTab('chat');const i=$('lvin');i.value=t[2];i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}});
+htools.querySelectorAll('.sc').forEach(b=>b.onclick=SHORT[+b.dataset.i][3]);
+$('hsa').onclick=()=>J.remPanel();say.onclick=()=>lvTab('chat');hwx.onclick=()=>wx(true);
+/* dock */
+const dock=h('<nav class="dock" id="dock" aria-label="Lexi menu"><button type="button" data-t="home" class="on">'+ico('home')+'<span>Home</span></button><button type="button" data-t="chat">'+ico('chat')+'<span>Chat</span></button><button type="button" class="dai" id="dai" aria-label="Lexi se bolo">'+ico('mic')+'</button><button type="button" data-t="tools">'+ico('grid')+'<span>Tools</span></button><button type="button" data-t="me">'+ico('user')+'<span>Profile</span></button></nav>');
+live.appendChild(dock);dock.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>lvTab(b.dataset.t));
+$('dai').onclick=()=>$('lvmic').click();
+new MutationObserver(()=>$('dai').classList.toggle('on',$('lvmic').classList.contains('on'))).observe($('lvmic'),{attributes:true,attributeFilter:['class']});
+/* live state */
+const set=(id,t,c)=>{const e=$(id),v=$(id+'v');if(!e||!v)return;v.textContent=t;e.classList.remove('off','warn');if(c)e.classList.add(c)};
+function vs(){const l=live.classList;let t='STANDBY';if(l.contains('s-listen'))t='LISTENING';else if(l.contains('s-speak'))t='SPEAKING';else if(l.contains('s-think'))t='THINKING';else if(LV.mic)t='READY';set('hs4',t);const s=($('lvst').textContent||'').trim();$('hms').textContent=s||t}
+new MutationObserver(vs).observe(live,{attributes:true,attributeFilter:['class']});new MutationObserver(vs).observe($('lvst'),{childList:true,characterData:true,subtree:true});
+const gw=()=>{const x=new Date().getHours();return x<5?'Raat ko jaag rahe hain':x<12?'Subah bakhair':x<17?'Dopahar bakhair':x<21?'Shaam bakhair':'Shab bakhair'};
+function tick(){const d=new Date();$('hclk').textContent=pad(d.getHours())+':'+pad(d.getMinutes());$('hdt').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});$('hgr').innerHTML=gw()+(L.get('ja_uname')?', '+esc2(L.get('ja_uname'))+'!':'!')+'<em>Aaj main aapke liye kya karun?</em>'}
+function schDraw(){const a=rems().slice(0,4),b=$('hrl');b.replaceChildren();if(!a.length){b.append(h('<div class="sr-empty">Abhi koi reminder nahi. Bolo: "10 minute baad chai yaad dilao".</div>'));return}
+a.forEach(r=>{const d=new Date(r.t),same=d.toDateString()===new Date().toDateString(),row=h('<div class="sr"><time>'+pad(d.getHours())+':'+pad(d.getMinutes())+'</time><span></span>'+(same?'':'<small>'+d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+'</small>')+'</div>');row.querySelector('span').textContent=r.txt;b.append(row)})}
+function hudRefresh(){const on=navigator.onLine;set('hs1',on?'OPTIMAL':'OFFLINE',on?'':'off');const me=(L.get('ja_me')||'').split('\n').filter(x=>x.trim()).length;set('hs2',me?'ONLINE · '+me:'KHALI',me?'':'warn');set('hs3',on?'ACTIVE':'OFFLINE',on?'':'off');vs();tick();schDraw()}
+window.__hudRefresh=hudRefresh;window.__lvAfter=()=>{const t=live.dataset.tab;if(t==='me'||t==='panel'||t==='tools')lvTab('chat')};
+/* weather */
+const WX=k=>k===0?['☀️','Saaf aasman']:k<=2?['🌤️','Halke badal']:k===3?['☁️','Badal chhaye hain']:k<=48?['🌫️','Dhund']:k<=57?['🌦️','Phuhar']:k<=67?['🌧️','Barish']:k<=77?['❄️','Barf']:k<=82?['🌦️','Bochhar']:['⛈️','Toofan'];
+function wxDraw(d,c){$('hwc').textContent=String(c).toUpperCase();$('hwt').textContent=d.t+'°';const w=WX(d.k);$('hwd').textContent=w[1];$('hwi').textContent=w[0];const b=$('hwdays');b.replaceChildren();d.days.slice(0,5).forEach(x=>{const e=h('<div>'+new Date(x.d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short'}).toUpperCase()+'<em>'+WX(x.k)[0]+'</em><b>'+x.m+'°</b></div>');b.append(e)})}
+async function wx(force){const c=city();let o=null;try{o=JSON.parse(L.get('ja_wx')||'null')}catch(e){}
+if(!force&&o&&o.c===c&&Date.now()-o.t<18e5)return wxDraw(o.d,c);
+if(!navigator.onLine){if(o)wxDraw(o.d,o.c);return}
+try{const g=await(await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(c))).json(),p=g.results&&g.results[0];if(!p)throw 0;
+const w=await(await fetch('https://api.open-meteo.com/v1/forecast?latitude='+p.latitude+'&longitude='+p.longitude+'&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max&timezone=auto&forecast_days=5')).json();
+const d={t:Math.round(w.current.temperature_2m),k:w.current.weather_code,days:w.daily.time.map((x,i)=>({d:x,k:w.daily.weather_code[i],m:Math.round(w.daily.temperature_2m_max[i])}))};L.put('ja_wx',JSON.stringify({c,t:Date.now(),d}));wxDraw(d,c)}catch(e){if(o)wxDraw(o.d,o.c);else $('hwd').textContent='Mausam abhi nahi mila (tap karke dobara try karo)'}}
+say.textContent=J.greet();hudRefresh();wx();
+setInterval(()=>{if(window._live)hudRefresh()},30000);addEventListener('online',()=>{hudRefresh();wx()});addEventListener('offline',hudRefresh);
+})()}catch(e){try{console.error('HUD layer',e)}catch(x){}}
+/* ===== LEXI v6: namaz, insights, system overview, quick replies, personalize ===== */
+try{(function(){
+const J=window.__J;if(!J)return;
+const live=$('live'),city=J.city,rems=J.rems;
+const h=s=>{const t=document.createElement('template');t.innerHTML=s.trim();return t.content.firstChild};
+const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hpr=h('<div class="hud-card hv-home" id="hpr"><div class="hud-lab">Namaz · <span id="hprc">'+E(city()).toUpperCase()+'</span></div><div class="hx-next"><b id="hprn">--</b><span id="hprs">Auqat load ho rahe hain…</span></div><div class="hx-prow" id="hprr"></div></div>');
+const hin=h('<div class="hud-card hv-home" id="hin"><div class="hud-lab">AI Insights</div><div class="hx-ing"><div><b id="hi1">0</b><small>Chats</small></div><div><b id="hi2">0</b><small>Messages</small></div><div><b id="hi3">0</b><small>Reminders</small></div></div><div class="hx-sp" id="his"></div><div class="hx-spl" id="hisl"></div></div>');
+const hov=h('<div class="hud-card hv-home" id="hov"><div class="hud-lab">System Overview</div><div id="hovb"><div class="sr-empty">Load ho raha hai…</div></div></div>');
+$('hwx').after(hpr);$('hsch').after(hin);hin.after(hov);
+/* namaz */
+const PN=[['Fajr','Fajr'],['Dhuhr','Zuhr'],['Asr','Asr'],['Maghrib','Maghrib'],['Isha','Isha']];let PR=null;
+function prDraw(t,c){PR={t:t,c:c};$('hprc').textContent=String(c).toUpperCase();const n=new Date(),nm=n.getHours()*60+n.getMinutes(),mn=x=>{const a=String(x).split(':');return +a[0]*60+ +a[1]};let ni=PN.findIndex(p=>mn(t[p[0]])>nm),tg;if(ni<0){ni=0;tg=mn(t.Fajr)+1440}else tg=mn(t[PN[ni][0]]);const d=tg-nm,hh=Math.floor(d/60),mm=d%60;
+$('hprn').textContent=PN[ni][1];$('hprs').textContent=t[PN[ni][0]]+' · '+(hh?hh+' ghanta ':'')+mm+' minute baad';
+$('hprr').innerHTML=PN.map((p,i)=>'<div'+(i===ni?' class="on"':'')+'>'+p[1].toUpperCase()+'<b>'+t[p[0]]+'</b></div>').join('')}
+async function pr(force){const c=city(),day=new Date().toDateString();let o=null;try{o=JSON.parse(L.get('ja_pr')||'null')}catch(e){}
+if(!force&&o&&o.c===c&&o.d===day)return prDraw(o.t,c);if(!navigator.onLine){if(o)prDraw(o.t,o.c);return}
+try{const p=c.split(','),r=await(await fetch('https://api.aladhan.com/v1/timingsByCity?method=1&school=1&city='+encodeURIComponent(p[0].trim())+'&country='+encodeURIComponent((p[1]||'Pakistan').trim()))).json(),x=r.data&&r.data.timings;if(!x)throw 0;const t={};PN.forEach(a=>t[a[0]]=String(x[a[0]]).slice(0,5));L.put('ja_pr',JSON.stringify({c:c,d:day,t:t}));prDraw(t,c)}
+catch(e){if(o)prDraw(o.t,o.c);else $('hprs').textContent='Auqat abhi nahi mile (tap karke dobara try karo)'}}
+hpr.onclick=()=>pr(true);
+/* insights */
+function insDraw(){const cs=S.chats||[],now=new Date(),ds=[0,1,2,3,4,5,6].map(i=>{const d=new Date(now);d.setDate(now.getDate()-6+i);return d}),cn=ds.map(d=>cs.filter(c=>c.t&&new Date(c.t).toDateString()===d.toDateString()).length),mx=Math.max(1,...cn);
+$('hi1').textContent=cs.length;$('hi2').textContent=cs.reduce((a,c)=>a+(c.msgs?c.msgs.length:0),0);$('hi3').textContent=rems().length;
+$('his').innerHTML=cn.map(v=>'<i style="height:'+Math.max(8,Math.round(v/mx*100))+'%"></i>').join('');$('hisl').innerHTML=ds.map(d=>'<span>'+d.toLocaleDateString('en-GB',{weekday:'short'}).slice(0,2).toUpperCase()+'</span>').join('')}
+/* server overview (admin only) */
+let ovT=0;
+async function ovDraw(force){const b=$('hovb'),a=(L.get('ja_admin')||'').trim();if(!a){b.innerHTML='<div class="sr-empty">Server ki halat dekhne ke liye upar 🔑 se admin code daalein.</div>';return}
+if(!force&&Date.now()-ovT<6e4)return;ovT=Date.now();
+try{const r=await fetch(String(window.LEXI_SERVER||'').replace(/\/+$/,'')+'/admin/stats',{headers:{Authorization:'Bearer '+a}}),d=await r.json();if(!r.ok||!d||d.error)throw 0;
+const row=(n,v,c)=>'<div class="hx-ov"><u class="'+(c||'')+'"></u><span>'+n+'</span><em>'+E(v)+'</em></div>',cap=Math.max(1,(d.publicUsers||1)*(d.dailyLimit||15)),mem=d.memory||0,pm=d.publicMessages||0;
+b.innerHTML=row('Server',(d.version?String(d.version).toUpperCase()+' ':'')+'ONLINE')+row('Groq AI',d.groqOk?'OK':'MASLA',d.groqOk?'':'off')+row('Memory (KV)',d.kv?'OK':'NAHI LAGA',d.kv?'':'off')+row('Telegram',d.telegram?'ON':'OFF',d.telegram?'':'warn')+row('Model',String(d.model||'-').slice(0,26))
++'<div class="hx-bl"><span>Server memory</span><span>'+mem+' / 60</span></div><div class="hx-bar"><i style="width:'+Math.min(100,Math.round(mem/60*100))+'%"></i></div>'
++'<div class="hx-bl"><span>Aaj public messages</span><span>'+pm+' / '+cap+'</span></div><div class="hx-bar"><i style="width:'+Math.min(100,Math.round(pm/cap*100))+'%"></i></div>'}
+catch(e){b.innerHTML='<div class="sr-empty">Server se rabta nahi hua. Admin code ya internet check karein.</div>'}}
+hov.onclick=()=>ovDraw(true);
+/* quick replies in chat */
+const QR=[['Shukriya!','Shukriya Lexi!'],['Aage kya?','Ab aage kya karein?'],['Samjhao','Isay aasaan alfaz mein samjhao.'],['Mukhtasar karo','Isay mukhtasar karo.']];
+const hqr=h('<div id="hqr" class="hv-chat">'+QR.map((q,i)=>'<button type="button" data-i="'+i+'">'+q[0]+'</button>').join('')+'</div>');$('lvp').after(hqr);
+hqr.querySelectorAll('button').forEach(b=>b.onclick=()=>lvSend(QR[+b.dataset.i][1]));
+function qrVis(){const c=cur(),m=c&&c.msgs[c.msgs.length-1];hqr.style.display=(m&&m.role==='model'&&m.text&&!S.busy)?'':'none'}
+qrVis();new MutationObserver(qrVis).observe($('msgs'),{childList:true,subtree:true,characterData:true});
+/* personalize: name + tone of voice (profile tab) */
+const TN=[['pyari','Pyari (Lexi)','Narm, apnaiyat bhara andaaz','Speak warmly and gently, like a caring, intelligent female assistant.'],['pro','Professional','Saaf aur mukhtasar','Be clear, concise and professional.'],['dost','Dostana','Khula, halka-phulka andaaz','Be casual, friendly and lightly playful, like a close friend.'],['formal','Formal','Muhazzab aur ba-adab','Be formal, polished and very respectful.']];
+window.__TONEP={};TN.forEach(t=>window.__TONEP[t[0]]=t[3]);
+const hpz=h('<div class="hud-card hv-me" id="hpz"><div class="hud-lab">Personalize</div><div class="hx-pz"><input id="hzn" maxlength="30" placeholder="Aap ka naam" autocomplete="off"><button type="button" class="btn pri" id="hzs">Save</button></div><div class="hud-lab" style="margin-top:16px">Lexi ka andaaz</div><div class="hx-tl" id="hzt"></div></div>');
+$('lvn').before(hpz);$('hzn').value=L.get('ja_uname')||'';
+function tnDraw(){const cur0=L.get('ja_tone')||'pyari',b=$('hzt');b.replaceChildren();TN.forEach(t=>{const e=h('<button type="button" class="hx-tn'+(t[0]===cur0?' on':'')+'"><div><b>'+t[1]+'</b><small>'+t[2]+'</small></div></button>');e.onclick=()=>{L.put('ja_tone',t[0]);tnDraw();toast('Andaaz: '+t[1])};b.append(e)})}tnDraw();
+$('hzs').onclick=()=>{const v=$('hzn').value.trim().slice(0,30);if(v)L.put('ja_uname',v);else L.del('ja_uname');toast('Save ho gaya');try{window.__hudRefresh()}catch(e){}};
+/* task examples in tools tab */
+const EX=['Meri aaj ki to-do list banao aur priority ke hisaab se lagao','Ek formal email likho: chhutti ki darkhwast','Mujhe 5 asaan aur sehatmand nashte ke idea do','Mere liye 7 din ka study plan banao'];
+const hex=h('<div class="hud-card"><div class="hud-lab">Misaal ke kaam</div><div class="hx-tl">'+EX.map((t,i)=>'<button type="button" class="hx-tn" data-i="'+i+'"><div><b>'+E(t)+'</b></div></button>').join('')+'</div></div>');$('htools').append(hex);
+hex.querySelectorAll('.hx-tn').forEach(b=>b.onclick=()=>lvSend(EX[+b.dataset.i]));
+/* wiring */
+const oldR=window.__hudRefresh;window.__hudRefresh=()=>{try{oldR&&oldR()}catch(e){}insDraw();if(PR)prDraw(PR.t,PR.c);ovDraw()};
+new MutationObserver(()=>{if(city().toUpperCase()!==String($('hprc').textContent).toUpperCase())pr(true)}).observe($('hwc'),{childList:true,characterData:true,subtree:true});
+setInterval(()=>{if(window._live){insDraw();if(PR)prDraw(PR.t,PR.c)}},30000);
+insDraw();pr();ovDraw();
+setTimeout(()=>{const s=$('lvsay');if(s&&!s.textContent.trim())s.textContent=J.greet()},80);
+})()}catch(e){try{console.error('v6 layer',e)}catch(x){}}
 applyChatUI();openLive();setTimeout(()=>{try{if(LV.wl)LV.wl.release()}catch(e){}LV.wl=null},400);/*@PROTECT:ok*/window.__LEXI_OK=1;/*@/PROTECT*/
 
 })();
