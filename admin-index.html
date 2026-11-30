@@ -384,6 +384,7 @@ h1,.sys{letter-spacing:.04em}
 .hx-tn{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:14px;border:1px solid var(--hudb);background:rgba(255,255,255,.035);color:var(--tx);text-align:left;width:100%;transition:transform .15s}.hx-tn:active{transform:scale(.97)}
 .hx-tn b{display:block;font-size:14.5px;font-weight:600;line-height:1.4}.hx-tn small{display:block;color:var(--mu);font-size:12px;margin-top:3px}
 .hx-tn.on{border-color:#ff8fc6;background:linear-gradient(140deg,rgba(255,143,198,.2),rgba(167,139,250,.18));box-shadow:0 0 18px rgba(255,143,198,.25)}.hx-tn.on:after{content:"\2713";margin-left:auto;color:#ffd3ea;font-weight:700}
+.hx-ov u.bad{background:#ff3b3b!important;box-shadow:0 0 8px #ff3b3b}
 </style>
 <script src="https://js.puter.com/v2/"></script>
 </head>
@@ -573,7 +574,7 @@ if(resp&&typeof resp[Symbol.asyncIterator]==='function'){for await(const p of re
 else{const mc=resp&&resp.message&&resp.message.content;m.text=(typeof mc==='string'?mc:Array.isArray(mc)?mc.map(x=>x.text||'').join(''):'')||(resp&&resp.text)||'';tick()}}
 catch(e){if(S.ac.signal.aborted)return;const msg=(e&&(e.message||(e.error&&e.error.message)||e.msg))||(typeof e==='string'?e:'');throw Error(/cancel|clos|auth|sign/i.test(msg)||!msg?'Puter login zaroori hai. Popup mein Sign in karo aur dobara bhejo.':msg)}
 if(!m.text&&!S.ac.signal.aborted)throw Error('Jawab nahi aaya. Dobara try karo.')}
-function errMsg(st,m){if(st===429)return /free limit/i.test(m||'')?m+' Ya Settings (⚙) mein Provider "Puter (free)" chuno, wahan koi limit Lexi ki taraf se nahi.':'Rate limit ya quota lag gayi. Thori der baad try karo.';if(st===500||st===503||st===529)return 'Provider par abhi load zyada hai ('+st+'). Thori der baad dobara try karo.';
+function errMsg(st,m){if(st===429)return /free limit/i.test(m||'')?m+' Ya Settings (⚙) mein Provider "Puter (free)" chuno, wahan koi limit Lexi ki taraf se nahi.':'Rate limit ya quota lag gayi. Thori der baad try karo.';if(st===500&&/GROQ_API_KEY|LEXI_KV|Worker error|set nahi|setup/i.test(m||''))return 'Server ka masla: '+m+' | Home par Diagnose dekho (System overview).';if(st===500||st===503||st===529)return 'Provider par abhi load zyada hai ('+st+'). Thori der baad dobara try karo.';
 if(st===413)return 'File ya chat bohat badi hai, provider ki token limit se zyada. Choti file bhejo, ya sirf zaroori hissa paste karo, ya naya chat shuru karo.';if(st===401||st===403)return 'API key ya permission ka masla: '+m;if(st===402)return 'Credit/balance ka masla: '+m;if(st===400||st===404)return 'Model ya request mein masla aaya ('+m+'). Lexi ne khud theek karne ki koshish ki. Agar phir bhi na chale to Settings mein "Models load karo" daba kar sahi model chuno.';return m||'API request fail hui.'}
 async function stream(c,m,tick){if(PROV()==='puter')return streamPuter(c,m,tick);const A=PROV()==='claude',k=key();if(!k){openSet();throw Error('Pehle Settings mein API key add karo.')}
 let h=c.msgs.filter(x=>x!==m&&x.text).slice(-eff().n);while(h.length&&h[0].role!=='user')h.shift();
@@ -1426,7 +1427,19 @@ const row=(n,v,c)=>'<div class="hx-ov"><u class="'+(c||'')+'"></u><span>'+n+'</s
 b.innerHTML=row('Server',(d.version?String(d.version).toUpperCase()+' ':'')+'ONLINE')+row('Groq AI',d.groqOk?'OK':'MASLA',d.groqOk?'':'off')+row('Memory (KV)',d.kv?'OK':'NAHI LAGA',d.kv?'':'off')+row('Telegram',d.telegram?'ON':'OFF',d.telegram?'':'warn')+row('Model',String(d.model||'-').slice(0,26))
 +'<div class="hx-bl"><span>Server memory</span><span>'+mem+' / 60</span></div><div class="hx-bar"><i style="width:'+Math.min(100,Math.round(mem/60*100))+'%"></i></div>'
 +'<div class="hx-bl"><span>Aaj public messages</span><span>'+pm+' / '+cap+'</span></div><div class="hx-bar"><i style="width:'+Math.min(100,Math.round(pm/cap*100))+'%"></i></div>'}
-catch(e){b.innerHTML='<div class="sr-empty">Server se rabta nahi hua. Admin code ya internet check karein.</div>'}}
+catch(e){ovDiag(b)}}
+async function ovDiag(b){const sv=String(window.LEXI_SERVER||'').replace(/\/+$/,''),ac=(L.get('ja_admin')||'').trim(),row=(ok,t)=>'<div class="hx-ov"><u class="'+(ok?'':'bad')+'"></u><span>'+t+'</span></div>';
+b.innerHTML='<div class="sr-empty">Check ho raha hai...</div>';
+try{const r=await fetch(sv+'/health',{headers:{Authorization:'Bearer '+ac}});if(r.status===404){b.innerHTML=row(0,'Server purana hai (/health nahi mila). Cloudflare me naya worker.js deploy karo.');return}
+let d;try{d=await r.json()}catch(e){b.innerHTML=row(0,'Server ne ajeeb jawab diya (HTTP '+r.status+'). Cloudflare worker me error hai: Workers → lexi → Logs dekho.');return}
+if(d.error){b.innerHTML=row(0,'Server error: '+E(d.error.message||''));return}
+const o=[];o.push(row(d.groq,d.groq?'Groq key lagi hui hai':'GROQ_API_KEY nahi mili. Cloudflare → worker → Settings → Variables and Secrets → Add (Secret) → naam GROQ_API_KEY.'));
+if(d.groq)o.push(row(d.gs===200,d.gs===200?'Groq key chal rahi hai':'Groq ne key reject ki (HTTP '+d.gs+'). console.groq.com se nayi key banao aur GROQ_API_KEY update karo.'));
+o.push(row(d.adm,d.adm?'ADMIN_CODE set hai':'ADMIN_CODE secret nahi hai. Cloudflare me ADMIN_CODE naam ka Secret banao.'));
+if(d.adm)o.push(row(d.match,d.match?'Admin code match ho gaya':'App ka admin code Cloudflare ke ADMIN_CODE se match nahi karta. Upar 🔑 dabao aur wahi code daalo jo Cloudflare me hai.'));
+o.push(row(d.kv,d.kv?'KV (memory/limit) lagi hai':'LEXI_KV binding nahi lagi. Worker → Settings → Bindings → Add → KV namespace → naam LEXI_KV.'));
+if(d.groq&&d.gs===200&&d.adm&&d.match&&d.kv)o.push(row(1,'Sab config theek hai. Stats ka error ho sakta hai Cloudflare KV ki roz ki limit se ho. Admin panel kholo: '+sv+'/admin → Health/Telegram.'));
+b.innerHTML=o.join('')}catch(e){b.innerHTML=row(0,'Server tak pahunch nahi paaya ('+E(String(e.message||e))+'). Internet check karo, ya worker band/link galat hai: '+E(sv))}}
 hov.onclick=()=>ovDraw(true);
 /* quick replies in chat */
 const QR=[['Shukriya!','Shukriya Lexi!'],['Aage kya?','Ab aage kya karein?'],['Samjhao','Isay aasaan alfaz mein samjhao.'],['Mukhtasar karo','Isay mukhtasar karo.']];
