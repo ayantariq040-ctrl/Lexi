@@ -1263,10 +1263,13 @@ const ELV={ac:null,au:null,tok:0,playing:false,txt:''};
 function elOn(){return L.get('ja_veng')==='eleven'&&!!L.get('ja_key_el')}
 function elStop(){ELV.tok++;try{if(ELV.ac)ELV.ac.abort()}catch(e){}ELV.ac=null;try{if(ELV.au){ELV.au.pause();ELV.au.src=''}}catch(e){}ELV.au=null;if(ELV.playing){ELV.playing=false;if(window.__AVSTATE==='speak')window.__AVSTATE=''}}
 function elChunks(t){const out=[];let cur='';(t.match(/[^.!?\u06D4\u061F\u0964\n]+[.!?\u06D4\u061F\u0964]?/g)||[t]).forEach(x=>{const lim=out.length?420:220;if((cur+x).length>lim&&cur){out.push(cur.trim());cur=x}else cur+=x});if(cur.trim())out.push(cur.trim());return out}
-async function elFetch(text,sig){const vid=elVid(L.get('ja_elvid')),rate=Math.min(1.2,Math.max(.7,+L.get('ja_vrate')||1));
-const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(vid)+'?output_format=mp3_44100_64',{method:'POST',signal:sig,headers:{'xi-api-key':L.get('ja_key_el'),'Content-Type':'application/json',Accept:'audio/mpeg'},body:JSON.stringify({text:text,model_id:L.get('ja_elmod')||'eleven_multilingual_v2',voice_settings:{stability:.45,similarity_boost:.8,style:.25,use_speaker_boost:true,speed:rate}})});
+async function elFetch(text,sig){const vid=elVid(L.get('ja_elvid')),rate=Math.min(1.2,Math.max(.7,+L.get('ja_vrate')||1)),lc=(speakLang(text)||'en').slice(0,2).toLowerCase(),en=lc==='en',um=L.get('ja_elmod')||'eleven_multilingual_v2';
+const go=async mod=>{const body={text:text,model_id:mod,voice_settings:{stability:en?.45:.55,similarity_boost:.8,style:en?.25:.15,use_speaker_boost:true,speed:en?rate:Math.min(rate,1)*.97}};if(/flash|turbo|v3/.test(mod))body.language_code=lc;
+const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(vid)+'?output_format=mp3_44100_128',{method:'POST',signal:sig,headers:{'xi-api-key':L.get('ja_key_el'),'Content-Type':'application/json',Accept:'audio/mpeg'},body:JSON.stringify(body)});
 if(!r.ok){let m='',c='';try{const j=await r.json();c=(j.detail&&j.detail.status)||'';m=(j.detail&&(j.detail.message||j.detail.status))||''}catch(e){}const e=new Error(m||('HTTP '+r.status));e.st=r.status;e.code=c;throw e}
-return await r.blob()}
+return await r.blob()};
+if(lc==='ur'&&um==='eleven_multilingual_v2'&&!window._v3bad){try{return await go('eleven_v3')}catch(e){if(e.st===401||e.st===402||e.st===403||e.name==='AbortError')throw e;window._v3bad=1}}
+return await go(um)}
 function elStat(s){document.querySelectorAll('.elst').forEach(e=>{e.textContent=s})}
 async function elDiag(){const key=L.get('ja_key_el');if(!key)return elStat('\u2717 Pehle ElevenLabs key daalo.');const shape=/^sk_[A-Za-z0-9_]{20,}$/.test(key)||/^[0-9a-f]{32}$/.test(key),mk=key.slice(0,3)+'\u2026'+key.slice(-4)+' ('+key.length+' characters)';elStat('Saved key: '+mk+(shape?'':' \u2014 ye ElevenLabs key jaisi nahi lagti, dobara copy karo.')+'  \u2026 ek chhoti awaaz maang kar check kar rahi hoon');
 try{await elFetch('Hi.');elStat('\u2713 Sab theek hai: key chal rahi hai aur Nishi awaaz mil rahi hai ('+mk+'). Ab "Awaaz test" dabao.')}catch(e){if(e.name==='AbortError')return;elErr(e);if(!shape)elStat(document.querySelector('.elst').textContent+'  [Saved key: '+mk+']')}}
@@ -1283,7 +1286,7 @@ function gtOn(){const e=L.get('ja_veng');return e!=='browser'&&e!=='eleven'}
 function gtStop(){GT.tok++;const a=GT.au;GT.au=null;try{if(a){a.onended=a.onerror=a.onplaying=null;a.pause();a.removeAttribute('src');a.load()}}catch(e){}if(GT.playing){GT.playing=false;if(window.__AVSTATE==='speak')window.__AVSTATE=''}}
 function gtPlan(t){const l0=speakLang(t);if(l0==='en-IN'&&isRomanUrdu(t)){const st=L.get('ja_vstyle')||'auto';return st==='urdu'?{text:toUrdu(t),tl:'ur'}:{text:toDeva(t),tl:'hi'}}const b=l0.split('-')[0];return{text:t,tl:b==='zh'?'zh-CN':b==='en'?'en':b}}
 function gtChunks(t){const out=[];(t.match(/[^.!?۔؟।\n]+[.!?۔؟।]?/g)||[t]).forEach(x=>{x=x.trim();if(!x)return;while(x.length>130){let i=Math.max(x.lastIndexOf(', ',125),x.lastIndexOf('،',125),x.lastIndexOf('।',125));if(i<50)i=x.lastIndexOf(' ',125);if(i<50)i=125;out.push(x.slice(0,i+1).trim());x=x.slice(i+1).trim()}if(x){const l=out[out.length-1];if(l&&l.length+x.length<70&&!/[?!؟]$/.test(l))out[out.length-1]=l+' '+x;else out.push(x)}});return out.filter(x=>/[\p{L}\p{N}]/u.test(x))}
-const EDV={hi:'hi-IN-SwaraNeural',ur:'ur-PK-UzmaNeural',en:'en-IN-NeerjaNeural',ar:'ar-SA-ZariyahNeural',fa:'fa-IR-DilaraNeural'};
+const EDV={hi:'hi-IN-SwaraNeural',ur:'ur-PK-UzmaNeural',en:'en-IN-NeerjaNeural',ar:'ar-SA-ZariyahNeural',fa:'fa-IR-DilaraNeural',es:'es-ES-ElviraNeural',fr:'fr-FR-DeniseNeural',de:'de-DE-KatjaNeural',tr:'tr-TR-EmelNeural','zh-CN':'zh-CN-XiaoxiaoNeural',ja:'ja-JP-NanamiNeural',ko:'ko-KR-SunHiNeural',ru:'ru-RU-SvetlanaNeural',bn:'bn-BD-NabanitaNeural'};
 const edBase=()=>String(L.get('ja_tts')||'').trim().replace(/\/+$/,'');
 const edVoice=tl=>tl==='hi'?(L.get('ja_edv')||EDV.hi):EDV[tl]||'';
 const edOn=tl=>!!edBase()&&!window._edOff&&!!edVoice(tl);
