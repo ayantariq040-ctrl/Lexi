@@ -21,6 +21,9 @@ window.__lexiTTS=function(k){var u=cur;if(k==='start'){u&&u.onstart&&u.onstart({
 try{Object.defineProperty(window,'speechSynthesis',{value:SS,configurable:true,writable:true})}catch(e){window.speechSynthesis=SS}
 try{Object.defineProperty(window,'SpeechSynthesisUtterance',{value:U,configurable:true,writable:true})}catch(e){window.SpeechSynthesisUtterance=U}
 })()}catch(e){}}
+var __errs=[];function __chip(){if(!document.body)return;var c=document.getElementById('__errchip');if(!c){c=document.createElement('div');c.id='__errchip';c.style.cssText='position:fixed;left:8px;bottom:100px;z-index:99998;background:#b00020;color:#fff;font:12px system-ui;padding:6px 10px;border-radius:12px;opacity:.92';c.onclick=function(){alert(__errs.slice(-8).join('\n\n'))};document.body.appendChild(c)}c.textContent='⚠ '+__errs.length+' error (dabao)'}
+window.addEventListener('error',function(e){__errs.push((e.message||'error')+' (line '+(e.lineno||'?')+')');setTimeout(__chip,50)});
+window.addEventListener('unhandledrejection',function(e){var r=e.reason;__errs.push('promise: '+(r&&r.message||r));setTimeout(__chip,50)});
 var oc=HTMLAnchorElement.prototype.click;
 HTMLAnchorElement.prototype.click=function(){var a=this;if(a.download&&/^(blob:|data:)/.test(a.href)){fetch(a.href).then(function(r){return r.blob()}).then(function(b){var f=new FileReader();f.onloadend=function(){try{A.saveFile(String(f.result).split(',')[1],b.type||'application/octet-stream',a.download)}catch(e){}};f.readAsDataURL(b)}).catch(function(){oc.call(a)});return}return oc.call(a)}
 })();</script>
