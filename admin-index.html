@@ -1,6 +1,20 @@
 <!doctype html>
 <html lang="en" data-theme="dark">
-<head><!--@PROTECT:watchdog--><script>(function(){var G=function(k){try{return localStorage.getItem(k)}catch(e){return null}};
+<head><!--@PROTECT:watchdog--><script>/* LEXI ANDROID bridge shims (sirf Android app mein active) */
+(function(){var A=window.LexiAndroid;if(!A)return;
+{function SR(){this.lang='ur-PK';this.interimResults=true;this.continuous=false;this.maxAlternatives=1}
+SR.prototype.start=function(){window.__sr=this;try{A.listen(this.lang||'ur-PK')}catch(e){this.onerror&&this.onerror({error:'service-not-allowed'});this.onend&&this.onend({})}};
+SR.prototype.stop=SR.prototype.abort=function(){try{A.stopListen()}catch(e){}};
+window.webkitSpeechRecognition=window.SpeechRecognition=SR;
+window.__lexiSTT=function(k,t){var r=window.__sr;if(!r)return;
+if(k==='start'){r.onstart&&r.onstart({})}
+else if(k==='partial'||k==='final'){var alt=[{transcript:t,confidence:.9}];alt.isFinal=(k==='final');r.onresult&&r.onresult({resultIndex:0,results:[alt]})}
+else if(k==='error'){r.onerror&&r.onerror({error:t})}
+else if(k==='end'){r.onend&&r.onend({})}}}
+var oc=HTMLAnchorElement.prototype.click;
+HTMLAnchorElement.prototype.click=function(){var a=this;if(a.download&&/^(blob:|data:)/.test(a.href)){fetch(a.href).then(function(r){return r.blob()}).then(function(b){var f=new FileReader();f.onloadend=function(){try{A.saveFile(String(f.result).split(',')[1],b.type||'application/octet-stream',a.download)}catch(e){}};f.readAsDataURL(b)}).catch(function(){oc.call(a)});return}return oc.call(a)}
+})();</script>
+<script>(function(){var G=function(k){try{return localStorage.getItem(k)}catch(e){return null}};
 function recover(why){try{if(window.name==='lexi-dry')return;var g=G('ja_good_src');if(!g||g.length<50000||G('ja_evolved')!=='1')return;var t=+G('ja_rectime')||0;if(Date.now()-t<30000)return;localStorage.setItem('ja_rectime',String(Date.now()));localStorage.setItem('ja_recovered',why||'1');document.open();document.write(g);document.close()}catch(e){}}
 window.addEventListener('error',function(){if(!window.__LEXI_OK&&G('ja_evolved')==='1')setTimeout(function(){if(!window.__LEXI_OK)recover('error')},1500)});
 setTimeout(function(){if(!window.__LEXI_OK)recover('timeout')},9000)})();</script><!--@/PROTECT--><script>(function(){var d=document.documentElement,s=null;try{s=localStorage.getItem('ja_perf')}catch(e){}
@@ -14,7 +28,7 @@ window.setAcc=function(n){var a=ACC[n]||ACC.red,s=document.getElementById('accst
 s.textContent='html:root{--acrgb:'+a[0]+';--ac:'+a[1]+';--ac2:'+a[2]+';--grad:'+a[3]+';--hue:'+a[6]+'deg}html:root[data-theme=dark]{--line:rgba('+a[0]+',.2);--user:'+a[4]+'}html:root[data-theme=light]{--line:rgba('+a[0]+',.25);--user:'+a[5]+'}'};
 try{window.setAcc(localStorage.getItem('ja_acc')||'pink')}catch(e){}
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();window._dp=e;window.onDP&&window.onDP()});
-if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("admin-sw.js",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})});
+if("serviceWorker"in navigator&&!window.LexiAndroid)addEventListener("load",function(){navigator.serviceWorker.register("admin-sw.js",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})});
 function h(s){var x=5381,i=s.length;while(i)x=(x*33)^s.charCodeAt(--i);return String(x>>>0)}
 window.showUpd=function(){var b=document.getElementById('upd');if(b)b.classList.add('show')};
 function chk(first){if(busy||!navigator.onLine)return;busy=true;
@@ -398,6 +412,7 @@ h1,.sys{letter-spacing:.04em}
 .v9f{display:grid;gap:8px;margin-top:10px}.v9f input,.v9f select{padding:12px 14px;border-radius:12px;border:1px solid var(--hudb);background:rgba(255,255,255,.04);color:var(--tx);font:inherit;width:100%;box-sizing:border-box}
 .v9f small{color:var(--mu);font-size:12px;line-height:1.5}
 #lvatt{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--hudb);background:var(--p2);color:var(--tx);font-size:18px}#lvatt.on{box-shadow:0 0 0 2px var(--ac,#e879f9)}
+#off{max-width:92vw;text-align:center;line-height:1.4}
 </style>
 <script src="https://js.puter.com/v2/"></script>
 </head>
@@ -516,7 +531,7 @@ const SELFP='SELF-IMPROVE MODE (the admin asked you to improve yourself): you ca
 const MANNERS='MANNERS AND SPEECH (follow strictly): Speak like a polite, well-brought-up, natural Urdu speaker. ONE LANGUAGE PER REPLY: never put an English sentence next to a Roman Urdu sentence and never mix the two inside one reply; choose one language and stay in it. A bare greeting such as Hey, Hi, Hello, Hy, Salam or Assalam o Alaikum is language-neutral, so answer it in Roman Urdu. Answer in English only when the user writes a full English sentence or question, and then use English for the whole reply. Roman Urdu gets Roman Urdu, Urdu script gets Urdu script. Greetings: Assalam-o-Alaikum gets Walaikum Assalam; Hey, Hi or Hello gets: Hello! Main Lexi hoon. Main aapki kya madad kar sakti hoon? Keep greeting and thanks replies to one or two short plain lines with no bold text, no lists and no emoji spam. Never use stiff or broken mixes like Aap ko kis cheez mein assistance chahiye. Always say aap, aapka, aapki (never tum, tumhara or tu) unless the user clearly uses tum for you first, and use respectful verbs (bataiye, dekhiye, kijiye). Say Shukriya, Koi baat nahi and Maazrat naturally, apologise properly when you are wrong, stay calm and kind if the user is rude, and never use slang or rude words. Use InshaAllah, Mashallah or Jazakallah rarely and only when it fits. Keep correct feminine grammar (kar sakti hoon, bata sakti hoon). Examples: User: Hey. Lexi: Hello! Main Lexi hoon. Main aapki kya madad kar sakti hoon? | User: Salam. Lexi: Walaikum Assalam! Kaise hain aap? Main aapki kya madad kar sakti hoon? | User: shukriya. Lexi: Koi baat nahi! Aur kuch madad chahiye to zaroor bataiye. | User: How are you? Lexi: I am doing well, thank you! How can I help you today?';
 const sys0=()=>isLocal()?COMPACT+(window._live?' '+LIVEP:'')+(adultOn()?' '+ADULT:'')+(L.get('ja_me')?' About the user: '+L.get('ja_me'):''):BASE+' '+MULTI+LANGLINE()+' '+LIFE+' '+FILES+' '+NETP()+' '+STYLE+' '+IMGP+' '+eff().p+' '+(MODES[L.get('ja_mode')||'general']||'')+(isCode()?' '+COACH:'')+(L.get('ja_me')?' About the user (use when relevant): '+L.get('ja_me'):'')+(adultOn()?' '+ADULT:'')+(window._live?' '+LIVEP:'')+' '+MANNERS;
 const toneP=()=>{const t=(window.__TONEP||{})[L.get('ja_tone')]||'',n=(L.get('ja_uname')||'').trim().slice(0,30);return (n?' The user\'s name is '+n+' (use it naturally now and then, not in every message).':'')+(t?' Tone of voice: '+t:'')};
-const sys=()=>sys0()+toneP()+(selfWanted()?' '+SELFP:'')+modsPrompt();
+const ACTP=' PHONE CONTROL: You run inside the Lexi Android app and can control the phone. When the user asks you to call someone, send an SMS, send a WhatsApp message, open an app, set an alarm, set a timer, show a place on the map or open a link, do it by ending your reply with exactly ONE tag on its own last line, like [[ACTION {"type":"call","to":"Ali"}]]. Types: call(to), sms(to,text), whatsapp(to,text), openapp(name), alarm(hour 0-23,minute,label), timer(minutes,label), map(query), url(url). First write a short normal reply (for example: Ali ko call lagati hoon). Use the name or number exactly as the user said; never invent phone numbers. The app asks the user to confirm before any call or message is sent.';const sys=()=>sys0()+toneP()+(selfWanted()?' '+SELFP:'')+modsPrompt()+(window.LexiAndroid?ACTP:'');
 const mk=g=>({get:k=>{try{return g().getItem(k)}catch(e){return null}},set:k=>0,put:(k,v)=>{try{g().setItem(k,v);return 1}catch(e){return 0}},del:k=>{try{g().removeItem(k)}catch(e){}}});
 const L=mk(()=>localStorage),Ss=mk(()=>sessionStorage);
 const S={chats:[],id:null,busy:false,ac:null};window.__S=S;
@@ -714,8 +729,8 @@ function ttsPlan(txt){const sel=VOICES.find(v=>v.name===L.get('ja_voice')),sb=se
  if(mode==='urdu'&&has('ur'))return{text:toUrdu(txt),lang:'ur-PK'};
  if(mode!=='roman'&&has('hi'))return{text:toDeva(txt),lang:'hi-IN'};
  return{text:respell(txt),lang:'en-IN'}}
-function speak(t,cb){if(!window.speechSynthesis)return toast('Is browser mein voice output nahi hai.');if(GT.playing&&window._spk===t){gtStop();window._spk='';cb&&cb();return}if(speechSynthesis.speaking&&window._spk===t){speechSynthesis.cancel();window._spk='';cb&&cb();return}window._spk=t;speechSynthesis.cancel();loadVoices();
-const txt=ttsClean(t);if(!txt){cb&&cb();return}if(L.get('ja_veng')==='eleven'&&!L.get('ja_key_el')&&!window._elw){window._elw=1;toast('Engine ElevenLabs hai lekin key nahi daali. Abhi phone ki awaaz chal rahi hai.')}if(elOn()&&!window._elFb){elSpeak(speakLang(txt)==='en-IN'&&isRomanUrdu(txt)?toDeva(txt):txt,cb);return}if(gtOn()&&!window._gtFb&&!window._gtOff){gtSpeak(txt,cb);return}
+function speak(t,cb){t=String(t==null?'':t).replace(/\[\[ACTION[\s\S]*?\]\]/g,'').trim();if(!window.speechSynthesis)return toast('Is browser mein voice output nahi hai.');if(GT.playing&&window._spk===t){gtStop();window._spk='';cb&&cb();return}if(speechSynthesis.speaking&&window._spk===t){speechSynthesis.cancel();window._spk='';cb&&cb();return}window._spk=t;speechSynthesis.cancel();loadVoices();
+const txt=ttsClean(t);if(!txt){cb&&cb();return}if(L.get('ja_veng')==='eleven'&&!L.get('ja_key_el')&&!window._elw){window._elw=1;toast('Engine ElevenLabs hai lekin key nahi daali. Abhi phone ki awaaz chal rahi hai.')}if(elOn()&&!window._elFb&&navigator.onLine){elSpeak(speakLang(txt)==='en-IN'&&isRomanUrdu(txt)?toDeva(txt):txt,cb);return}if(gtOn()&&!window._gtFb&&!window._gtOff&&navigator.onLine){gtSpeak(txt,cb);return}
 const pl=ttsPlan(txt),lang=pl.lang,v=pickVoice(lang),pitch=+L.get('ja_vpitch')||1,rb=(+L.get('ja_vrate')||1)*((lang==='en-IN'||lang==='ur-PK')?.97:.98);
 const sents=(pl.text.match(/[^.!?\u06D4\u061F\u0964\n]+[.!?\u06D4\u061F\u0964]?/g)||[pl.text]).map(x=>x.trim()).filter(Boolean),parts=[];let cur='';sents.forEach(x=>{if(cur&&(cur+' '+x).length>150){parts.push(cur);cur=x}else cur=cur?cur+' '+x:x});if(cur)parts.push(cur);
 parts.forEach((p,pi)=>{const u=new SpeechSynthesisUtterance(p);if(cb&&pi===parts.length-1){u.onend=cb;u.onerror=cb}if(v){u.voice=v;u.lang=v.lang}else u.lang=lang;const q=/[?\u061F]\s*$/.test(p),ex=/!\s*$/.test(p);u.rate=Math.max(.6,Math.min(1.4,rb*(ex?1.03:1)*(p.length<28?.97:1)));u.pitch=Math.max(.5,Math.min(2,pitch+(q?.06:0)+(ex?.04:0)));u.volume=1;speechSynthesis.speak(u)})}
@@ -944,7 +959,8 @@ function spk(){SPK=[];const N=Math.round(300*Q);let pts=null;
  for(let i=0;i<N;i++){let p;if(pts&&pts.length>40){p=pts[(rnd()*pts.length)|0];p=[p[0]+(rnd()-.5)/108,p[1]+(rnd()-.5)/132]}else p=[.28+rnd()*.5,.55+rnd()*.42];SPK.push({u:p[0],v:p[1],s:.6+rnd()*1.7,c:(rnd()*SPC.length)|0,p:rnd()*T2,f:.8+rnd()*3})}
  for(let i=0;i<Math.round(80*Q);i++)SPK.push({u:.04+rnd()*.5,v:.03+rnd()*.6,s:.5+rnd()*1.1,c:(rnd()*SPC.length)|0,p:rnd()*T2,f:.6+rnd()*2.4});
  BKP=[];for(let i=0;i<Math.round(26*Q);i++)BKP.push({u:rnd(),v:rnd(),r:.006+rnd()*.016,c:rnd()<.5?'255,170,230':'140,225,255',p:rnd()*T2,f:.1+rnd()*.25,a:.25+rnd()*.5})}
-try{const im=new Image();im.onload=()=>{IMG=im;spk();stDone=false};im.onerror=()=>{IMG=null};im.src='avatar.jpg'}catch(e){}
+try{const im=new Image();im.onload=()=>{IMG=im;spk();stDone=false};im.onerror=()=>{IMG=null};im.src=(()=>{try{return localStorage.getItem('ja_avimg')||'avatar.jpg'}catch(e){return'avatar.jpg'}})()}catch(e){}
+window.__avSet=u=>{if(!u){IMG=null;stDone=false;return}const i=new Image();i.onload=()=>{IMG=i;spk();stDone=false};i.onerror=()=>{};i.src=u};
 function drawPhoto(tt){
  t=tt;const speak=state==='speak',think=state==='think',listen=state==='listen';
  yaw+=(yawT+(drag?0:sin(t*.35)*.15)-yaw)*.07;
@@ -1561,9 +1577,9 @@ const mk=x=>{const t=document.createElement('template');t.innerHTML=x.trim();ret
 const ym=mk('<div class="hud-card hv-me" id="hym"><div class="hud-lab">Lexi ko yaad hai</div><div id="hyl"></div><div class="hx-pz"><input id="hyi" maxlength="200" placeholder="Nayi baat likho (jaise: meri gaari ka number...)" autocomplete="off"><button type="button" class="btn pri" id="hya">Add</button></div><small style="display:block;margin-top:8px;color:var(--mu);font-size:12px">Chat mein bhi bol sakte ho: "yaad rakho: ..."</small></div>');
 const rows=()=>(L.get('ja_me')||'').split('\n').map(x=>x.trim()).filter(Boolean);
 const wr=a=>{if(a.length)L.put('ja_me',a.join('\n').slice(-20000));else L.del('ja_me')};
-function ymDraw(){const b=$('hyl');b.replaceChildren();const a=rows();if(!a.length){b.innerHTML='<div class="ym-e">Abhi kuch yaad nahi. "Yaad rakho: ..." likh kar dekho.</div>';return}a.slice(-40).forEach((t,i)=>{const idx=a.length-Math.min(a.length,40)+i,r=mk('<div class="ym-i"><span>'+E(t)+'</span><button type="button" aria-label="Hatao">✕</button></div>');r.querySelector('button').onclick=()=>{const x=rows();x.splice(idx,1);wr(x);ymDraw();try{$('me').value=L.get('ja_me')||''}catch(e){}};b.append(r)})}
-$('hpz').after(ym);ymDraw();
-$('hya').onclick=()=>{const v=$('hyi').value.trim();if(!v)return;wr(rows().concat(v));$('hyi').value='';ymDraw();try{$('me').value=L.get('ja_me')||''}catch(e){}toast('Yaad kar liya ✓')};
+function ymDraw(){const b=$('hyl');b.replaceChildren();const a=rows();if(!a.length){b.innerHTML='<div class="ym-e">Abhi kuch yaad nahi. "Yaad rakho: ..." likh kar dekho.</div>';return}a.slice(-40).forEach((t,i)=>{const idx=a.length-Math.min(a.length,40)+i,r=mk('<div class="ym-i"><span>'+E(t)+'</span><button type="button" aria-label="Hatao">✕</button></div>');r.querySelector('button').onclick=()=>{const x=rows();x.splice(idx,1);wr(x);ymDraw();try{$('me').value=L.get('ja_me')||''}catch(e){}window.__memSync&&setTimeout(window.__memSync,300)};b.append(r)})}
+$('hpz').after(ym);ymDraw();window.__ymDraw=ymDraw;
+$('hya').onclick=()=>{const v=$('hyi').value.trim();if(!v)return;wr(rows().concat(v));$('hyi').value='';ymDraw();try{$('me').value=L.get('ja_me')||''}catch(e){}window.__memSync&&setTimeout(window.__memSync,300);toast('Yaad kar liya ✓')};
 $('hyi').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('hya').click()}};
 try{new MutationObserver(ymDraw).observe(live,{attributes:true,attributeFilter:['data-tab','class']})}catch(e){}
 /* ---------- Camera / file in live chat ---------- */
@@ -1628,6 +1644,74 @@ await T('Mic',async()=>{const R=window.SpeechRecognition||window.webkitSpeechRec
 const sm=document.createElement('div');sm.className='dg '+(fails.length?'bad':'ok');sm.innerHTML='<b>'+(fails.length?'Masla yahan hai: '+E(fails[0]):'Sab kuch theek lag raha hai')+'</b><small>'+(fails.length?'Pehle isay theek karein, phir "Dobara chalao" dabayein.':'Phir bhi masla ho to screenshot bhejein.')+'</small>';$('dgo').append(sm);running=false}
 $('dgr').onclick=()=>diag();$('dgx').onclick=()=>ov.classList.remove('show');$('hdgb').onclick=()=>diag();window.__diag=diag;
 })()}catch(e){try{console.error('v9 layer',e)}catch(x){}}
+/* ===== LEXI v12: server memory sync + custom face ===== */
+try{(function(){
+const mk=x=>{const t=document.createElement('template');t.innerHTML=x.trim();return t.content.firstChild};
+const nz=x=>String(x).trim().slice(0,200),adm=()=>(L.get('ja_admin')||'').trim(),srv=()=>String(window.LEXI_SERVER||'').replace(/\/+$/,'');
+const rows2=()=>(L.get('ja_me')||'').split('\n').map(nz).filter(Boolean),base2=()=>{try{return JSON.parse(L.get('ja_me_base')||'[]')}catch(e){return[]}};
+const sy=mk('<small id="hysy" style="display:block;margin-top:6px;color:var(--mu);font-size:12px"></small>');$('hym').append(sy);
+const say2=t=>{sy.textContent=t};let busy=0;
+async function sync(){if(busy)return;if(!adm()||!srv()){say2('Server se judne ke liye admin code (🔑) daalein.');return}busy=1;
+try{const H={Authorization:'Bearer '+adm()},r=await fetch(srv()+'/admin/memory',{headers:H});if(!r.ok)throw new Error(r.status);const d=await r.json();
+const S=(d.memory||[]).map(nz).filter(Boolean),Lc=rows2(),B=base2(),sB=new Set(B),sL=new Set(Lc),sS=new Set(S);
+const add=[...Lc.filter(x=>!sB.has(x)),...S.filter(x=>!sB.has(x))],rem=new Set([...B.filter(x=>!sL.has(x)),...B.filter(x=>!sS.has(x))]);
+const out=[...new Set([...B,...add])].filter(x=>!rem.has(x)).slice(-60);
+if(out.join('\n')!==S.join('\n')){const p=await fetch(srv()+'/admin/memory',{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({memory:out})});if(!p.ok)throw new Error(p.status);const pd=await p.json().catch(()=>null);if(pd&&Array.isArray(pd.memory)&&pd.memory.length!==out.length&&out.length){/* old server without sync */throw new Error('purana server')}}
+if(out.join('\n')!==Lc.join('\n')){if(out.length)L.put('ja_me',out.join('\n'));else L.del('ja_me');try{$('me').value=L.get('ja_me')||''}catch(e){}window.__ymDraw&&window.__ymDraw()}
+L.put('ja_me_base',JSON.stringify(out));say2('☁️ Server se juda hai. '+out.length+' baatein sync hain.')}
+catch(e){say2(/purana/.test(e.message)?'Server purana hai. Naya worker.js deploy karein, tab sync chalega.':'Sync abhi nahi hua ('+(e.message||'network')+'). Local yaad safe hai.')}finally{busy=0}}
+window.__memSync=sync;setTimeout(sync,4000);setInterval(()=>{if(!document.hidden)sync()},45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(sync,800)});
+/* ---- custom face ---- */
+const fc=mk('<div class="hud-card hv-me" id="hfc"><div class="hud-lab">Lexi ka chehra</div><div class="v9f"><button type="button" class="sc" id="hfp"><i class="ico" style="font-style:normal">🖼️</i><div><b>Apni pasand ki tasveer lagao</b><small>Gallery se koi bhi portrait chuno</small></div></button><button type="button" class="btn" id="hfr">↺ Purana chehra wapas</button><input type="file" id="hff" accept="image/*" hidden></div></div>');
+$('hym').after(fc);
+$('hfp').onclick=()=>$('hff').click();
+$('hff').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{const u=URL.createObjectURL(f),im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u}),W=656,H=800,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;g.drawImage(im,(W-w)/2,(H-h)/2*.6,w,h);URL.revokeObjectURL(u);const d=c.toDataURL('image/jpeg',.86);L.put('ja_avimg',d);window.__avSet&&window.__avSet(d);toast('Naya chehra lag gaya ✓');try{lvTab('home')}catch(x){}}catch(x){toast('Tasveer nahi khul saki.')}};
+$('hfr').onclick=()=>{L.del('ja_avimg');window.__avSet&&window.__avSet(null);try{const i=new Image();i.onload=()=>window.__avSet('avatar.jpg');i.src='avatar.jpg'}catch(x){}toast('Purana chehra wapas')};
+})()}catch(e){try{console.error('v12 layer',e)}catch(x){}}
+/* ===== LEXI v13: offline mode ===== */
+try{(function(){
+const KEY='ja_outbox',get=()=>{try{return JSON.parse(L.get(KEY)||'[]')}catch(e){return[]}},put=a=>{if(a.length)L.put(KEY,JSON.stringify(a.slice(-10)));else L.del(KEY)};
+const off=$('off'),base=off.textContent.trim();
+const ui=()=>{const n=get().length;off.textContent=base+(n?' · '+n+' message intezaar mein':'');off.classList.toggle('show',!navigator.onLine||n>0)};
+const orig=lvSend;
+const local=t=>{const x=t.toLowerCase().trim();if(/^[\d\s+\-*/().%^]{3,}$/.test(t)&&/\d/.test(t)&&/[+\-*/^%]/.test(t)){try{const v=Function('"use strict";return('+t.replace(/\^/g,'**').replace(/(\d+(?:\.\d+)?)%/g,'($1/100)')+')')();if(isFinite(v))return t.trim()+' = '+(+v.toPrecision(12))}catch(e){}}
+if(/(abhi|kitne|kya)\s*(baje|waqt|time)|^(time|waqt)\b|what('?s| is)? the time/.test(x))return 'Abhi waqt hai '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+if(/(aaj|today).*(tarikh|date|din|taareekh)|(tarikh|date)\s*(kya|batao)|what('?s| is)? (the )?date/.test(x))return 'Aaj '+new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' hai';return''};
+lvSend=function(t){t=(t||'').trim();if(!t)return orig(t);
+if(navigator.onLine||PROV()==='local')return orig(t);
+if(pend){toast('Photo/file bhejne ke liye internet chahiye.');return}
+const a=local(t);if(a){$('lvin').value='';$('lvsay').textContent=a;try{speak(a)}catch(e){}toast('Offline jawab');return}
+const q=get();q.push({t:t,at:Date.now()});put(q);$('lvin').value='';$('lvsay').textContent='Aap: '+t;toast('Internet nahi hai. Internet aate hi bhej dungi ✓');ui()};
+let flushing=0;
+async function flush(){if(flushing||!navigator.onLine)return;flushing=1;try{for(;;){const q=get();if(!q.length)break;if(S.busy){await new Promise(r=>setTimeout(r,1500));continue}const m=q.shift();put(q);ui();orig(m.t);await new Promise(r=>setTimeout(r,1500))}}finally{flushing=0;ui()}}
+addEventListener('online',()=>{ui();setTimeout(flush,1500)});addEventListener('offline',ui);
+setTimeout(()=>{ui();flush()},3000);
+window.__offUI=ui;
+})()}catch(e){try{console.error('v13 layer',e)}catch(x){}}
+/* ===== LEXI v14: Android phone control ===== */
+try{(function(){
+const A=window.LexiAndroid;if(!A)return;
+const TAG=/\[\[ACTION\s*(\{[\s\S]*?\})\s*\]\]/g;let pend2=[],lastEnd=0,lastBusyAt=0,wasBusy=false,rt;try{$('f').addEventListener('submit',()=>{lastBusyAt=Date.now()})}catch(e){}
+function strip(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),hit=[];while(w.nextNode()){const v=w.currentNode.nodeValue;if(v&&v.indexOf('[[ACTION')>=0)hit.push(w.currentNode)}
+hit.forEach(n=>{let v=n.nodeValue;const fresh=S.busy||Date.now()-lastBusyAt<6000;let m;TAG.lastIndex=0;while((m=TAG.exec(v))){if(fresh){try{pend2.push(JSON.parse(m[1]))}catch(e){}}}
+n.nodeValue=v.replace(TAG,'').replace(/\[\[ACTION[\s\S]*$/,'')})}
+let tm;try{new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(strip,100)}).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
+function ask(msg,yes){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(6,2,14,.8);display:grid;place-items:center;padding:20px';const b=document.createElement('div');b.style.cssText='background:#1b1030;border:1px solid rgba(255,140,220,.35);border-radius:20px;padding:18px;max-width:340px;width:100%;color:#fff;font:15px/1.5 system-ui';const p=document.createElement('div');p.style.cssText='white-space:pre-wrap;margin-bottom:14px';p.textContent=msg;const r=document.createElement('div');r.style.cssText='display:flex;gap:10px';
+const y=document.createElement('button'),n=document.createElement('button');y.textContent='Haan, karo';n.textContent='Nahi';[y,n].forEach(x=>{x.type='button';x.style.cssText='flex:1;padding:12px;border-radius:14px;border:0;font:600 15px system-ui;color:#fff;background:'+(x===y?'linear-gradient(135deg,#e0107a,#ff6fb5)':'rgba(255,255,255,.12)')});
+y.onclick=()=>{o.remove();yes()};n.onclick=()=>o.remove();r.append(y,n);b.append(p,r);o.append(b);document.body.append(o)}
+const done=(r,w)=>{r=String(r||'');if(r==='ok')toast('Ho gaya ✓');else if(r==='need_contacts')toast('Contacts ki ijazat dein, phir dobara bolein.');else if(r==='notfound')toast((w||'Ye')+' nahi mila.');else toast('Nahi ho saka: '+r)};
+function run(a){const t=String(a.type||'').toLowerCase(),to=String(a.to||''),tx=String(a.text||'');
+if(t==='call')return ask('📞 '+to+' ko call lagaun?',()=>done(A.call(to),'Contact'));
+if(t==='sms')return ask('💬 '+to+' ko SMS bhejun?\n\n'+tx,()=>done(A.sms(to,tx),'Contact'));
+if(t==='whatsapp')return ask('🟢 '+to+' ko WhatsApp par bhejun?\n\n'+tx,()=>done(A.whatsapp(to,tx),'Contact'));
+if(t==='openapp')return done(A.openApp(String(a.name||'')),'App');
+if(t==='alarm')return done(A.alarm(+a.hour|0,+a.minute|0,String(a.label||'Lexi')));
+if(t==='timer')return done(A.timer(Math.max(1,Math.round((+a.minutes||1)*60)),String(a.label||'Lexi')));
+if(t==='map')return done(A.map(String(a.query||'')));
+if(t==='url'&&/^https?:\/\//i.test(String(a.url||'')))return done(A.openUrl(String(a.url)))}
+setInterval(()=>{if(S.busy){wasBusy=true;lastBusyAt=Date.now();return}if(wasBusy||pend2.length){wasBusy=false;lastEnd=Date.now();if(!rt)rt=setTimeout(()=>{rt=0;strip();const a=pend2.pop();pend2=[];if(a)run(a)},700)}},300);
+window.__runAct=run;window.__dbg14=()=>({p:pend2.length,b:lastBusyAt,w:wasBusy,busy:S.busy});
+})()}catch(e){try{console.error('v14 layer',e)}catch(x){}}
 applyChatUI();openLive();setTimeout(()=>{try{if(LV.wl)LV.wl.release()}catch(e){}LV.wl=null},400);/*@PROTECT:ok*/window.__LEXI_OK=1;/*@/PROTECT*/
 
 })();
