@@ -101,6 +101,9 @@ w('app/src/main/AndroidManifest.xml', '''<?xml version="1.0" encoding="utf-8"?>
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
     </queries>
 
     <application
@@ -143,6 +146,8 @@ import android.provider.MediaStore;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import android.telephony.SmsManager;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
@@ -175,6 +180,8 @@ public class MainActivity extends Activity {
     private SpeechRecognizer recognizer;
     private ValueCallback<Uri[]> fileCallback;
     private PermissionRequest webPermission;
+    private TextToSpeech tts;
+    private boolean ttsReady = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -259,6 +266,20 @@ public class MainActivity extends Activity {
             }
         });
 
+        tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
+            @Override
+            public void onInit(int status) {
+                ttsReady = (status == TextToSpeech.SUCCESS);
+                if (ttsReady) {
+                    tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                        @Override public void onStart(String utteranceId) { js("window.__lexiTTS&&window.__lexiTTS('start')"); }
+                        @Override public void onDone(String utteranceId) { js("window.__lexiTTS&&window.__lexiTTS('end')"); }
+                        @Override public void onError(String utteranceId) { js("window.__lexiTTS&&window.__lexiTTS('end')"); }
+                    });
+                }
+            }
+        });
+
         web.loadUrl("https://appassets.androidplatform.net/assets/admin-index.html");
     }
 
@@ -299,6 +320,10 @@ public class MainActivity extends Activity {
         if (recognizer != null) {
             recognizer.destroy();
             recognizer = null;
+        }
+        if (tts != null) {
+            tts.stop();
+            tts.shutdown();
         }
         web.destroy();
         super.onDestroy();
@@ -469,6 +494,39 @@ public class MainActivity extends Activity {
                 @Override
                 public void run() {
                     startListening(lang);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void ttsSpeak(final String text, final String lang, final double rate, final double pitch) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (!ttsReady) {
+                        js("window.__lexiTTS&&window.__lexiTTS('end')");
+                        return;
+                    }
+                    String tag = (lang == null || lang.length() == 0) ? "en-IN" : lang;
+                    int r = tts.setLanguage(Locale.forLanguageTag(tag));
+                    if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
+                        tts.setLanguage(Locale.forLanguageTag("hi-IN"));
+                    }
+                    tts.setSpeechRate((float) rate);
+                    tts.setPitch((float) pitch);
+                    tts.speak(text, TextToSpeech.QUEUE_FLUSH, new Bundle(), "lexi");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void ttsStop() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (tts != null) {
+                        tts.stop();
+                    }
                 }
             });
         }

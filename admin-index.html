@@ -11,6 +11,16 @@ if(k==='start'){r.onstart&&r.onstart({})}
 else if(k==='partial'||k==='final'){var alt=[{transcript:t,confidence:.9}];alt.isFinal=(k==='final');r.onresult&&r.onresult({resultIndex:0,results:[alt]})}
 else if(k==='error'){r.onerror&&r.onerror({error:t})}
 else if(k==='end'){r.onend&&r.onend({})}}}
+if(A.ttsSpeak){try{(function(){function U(t){this.text=t;this.lang='';this.rate=1;this.pitch=1;this.volume=1;this.voice=null}
+var cur=null,q=[],V=['en-IN','en-US','ur-PK','hi-IN','ar-SA'].map(function(l){return{name:'Phone '+l,lang:l,localService:true,default:l==='en-IN',voiceURI:'phone-'+l}});
+function next(){if(cur||!q.length)return;cur=q.shift();SS.speaking=true;try{A.ttsSpeak(String(cur.text),String(cur.lang||(cur.voice&&cur.voice.lang)||'en-IN'),+cur.rate||1,+cur.pitch||1)}catch(e){var u=cur;cur=null;SS.speaking=!!q.length;u.onerror&&u.onerror({error:'synthesis-failed'});next()}}
+var SS={speaking:false,pending:false,paused:false,onvoiceschanged:null,getVoices:function(){return V},
+speak:function(u){q.push(u);SS.pending=true;next()},
+cancel:function(){q=[];cur=null;SS.speaking=false;SS.pending=false;try{A.ttsStop()}catch(e){}},pause:function(){},resume:function(){},addEventListener:function(){},removeEventListener:function(){}};
+window.__lexiTTS=function(k){var u=cur;if(k==='start'){u&&u.onstart&&u.onstart({})}else if(k==='end'){cur=null;SS.speaking=false;SS.pending=!!q.length;u&&u.onend&&u.onend({});next()}};
+try{Object.defineProperty(window,'speechSynthesis',{value:SS,configurable:true,writable:true})}catch(e){window.speechSynthesis=SS}
+try{Object.defineProperty(window,'SpeechSynthesisUtterance',{value:U,configurable:true,writable:true})}catch(e){window.SpeechSynthesisUtterance=U}
+})()}catch(e){}}
 var oc=HTMLAnchorElement.prototype.click;
 HTMLAnchorElement.prototype.click=function(){var a=this;if(a.download&&/^(blob:|data:)/.test(a.href)){fetch(a.href).then(function(r){return r.blob()}).then(function(b){var f=new FileReader();f.onloadend=function(){try{A.saveFile(String(f.result).split(',')[1],b.type||'application/octet-stream',a.download)}catch(e){}};f.readAsDataURL(b)}).catch(function(){oc.call(a)});return}return oc.call(a)}
 })();</script>
