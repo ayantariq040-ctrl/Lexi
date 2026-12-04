@@ -1076,7 +1076,7 @@ async function webPrep(c,m,r){if(!netOn()||(SRV()&&base()===SRV()))return;let u=
 if(!u||u.role!=='user'||u.web!=null||u.webTried)return;
 c.msgs.forEach(x=>{if(x!==u&&x.web)delete x.web});
 const t=u.text||'',urls=(t.match(/https?:\/\/[^\s<>"')\]]+/gi)||[]).map(x=>x.replace(/[.,;!?]+$/,'')).filter((x,i,a)=>a.indexOf(x)===i).slice(0,3);
-const doS=!urls.length&&t.length<400&&/(search|dhoond|dhund|google|internet|online|latest|news|khabar|aaj ki|abhi|today|current|price|rate|weather|mausam|score|live|trending|release|2026)/i.test(t);
+const doS=!urls.length&&t.length<400&&/(search|dhoond|dhund|google|internet|online|latest|news|khabar|khabrein|aaj ki|abhi|today|current|price|rate|weather|mausam|temperature|tapman|barish|dollar|sona|gold|score|match|live|trending|release|2026|\u0645\u0648\u0633\u0645|\u0648\u06CC\u062F\u0631|\u0679\u0645\u067E\u0631\u06CC\u0686\u0631|\u062F\u0631\u062C\u06C1|\u062E\u0628\u0631|\u062A\u0627\u0632\u06C1|\u0642\u06CC\u0645\u062A|\u0631\u06CC\u0679|\u0633\u06A9\u0648\u0631|\u0645\u06CC\u0686|\u0688\u0627\u0644\u0631|\u0633\u0648\u0646\u0627|\u0622\u062C|\u0627\u0628\u06BE\u06CC|\u0633\u0631\u0686|\u062A\u0644\u0627\u0634)/i.test(t);
 if(!urls.length&&!doS)return;u.webTried=1;
 m.text=urls.length?'🌐 Link padh rahi hoon…':'🌐 Internet par dhoond rahi hoon…';fill(r,m,true);
 let out='';
@@ -1777,19 +1777,21 @@ try{(function(){
 const TOP=[['Pakistan news today','Pakistan'],['world news today','Duniya'],['technology and AI news','Tech/AI'],['cricket news','Cricket'],['gold rate and dollar rate in Pakistan today','Sona/Dollar']],KF='ja_feed',EVERY=30*60e3;
 const get=()=>{try{return JSON.parse(L.get(KF)||'null')}catch(e){return null}};
 const on=()=>L.get('ja_feed_on')!=='0';
-const can=()=>on()&&!!SRV()&&!!key()&&netOn()&&isAdm();
+const can=()=>on()&&netOn();const srvOK=()=>!!SRV()&&!!key()&&isAdm();
 let busy=0;
 const tm=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 window.__livePrompt=()=>{const n=new Date();let p=' CURRENT DATE AND TIME (from the phone clock): '+n.toLocaleString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})+'. Treat this as today. Your training data is older than this, so for anything recent (news, prices, scores, releases, who holds a role) use the live info below or your web tools and never claim it is an earlier year.';
 const f=get();if(on()&&f&&f.items){let b='';for(const l in f.items)b+=l+': '+f.items[l].join(' | ')+'\n';p+=' LIVE HEADLINES collected from the internet at '+tm(f.t)+' (use them for latest-news questions, say they are headlines, offer to search deeper):\n'+b.slice(0,1900)}return p};
+async function viaSrv(q){const r=await fetch(SRV()+'/web/search?news=1&q='+encodeURIComponent(q),{headers:{Authorization:'Bearer '+key()}});const d=await r.json();if(!r.ok)throw Error((d.error&&(d.error.message||d.error))||('HTTP '+r.status));return(d.items||[]).slice(0,5).map(x=>String(x.title||'').replace(/\s+/g,' ').trim().slice(0,120)).filter(Boolean)}
+async function viaRss(q){const u='https://news.google.com/rss/search?q='+encodeURIComponent(q)+'&hl=en-PK&gl=PK&ceid=PK:en';const ac=new AbortController(),tm2=setTimeout(()=>ac.abort(),15000);let tx;try{const r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(u),{signal:ac.signal});if(!r.ok)throw Error('HTTP '+r.status);tx=await r.text()}finally{clearTimeout(tm2)}
+const x=new DOMParser().parseFromString(tx,'text/xml');return Array.from(x.querySelectorAll('item > title')).slice(0,5).map(e=>e.textContent.replace(/\s+-\s+[^-]+$/,'').replace(/\s+/g,' ').trim().slice(0,120)).filter(Boolean)}
 async function collect(force){if(busy||!can())return;const f=get();if(!force&&f&&Date.now()-f.t<EVERY-5000)return;busy=1;draw('Update ho raha hai…');const items={};let err='';
-for(const q of TOP){try{const r=await fetch(SRV()+'/web/search?news=1&q='+encodeURIComponent(q[0]),{headers:{Authorization:'Bearer '+key()}});const d=await r.json();if(r.ok&&d.items&&d.items.length)items[q[1]]=d.items.slice(0,5).map(x=>String(x.title||'').replace(/\s+/g,' ').trim().slice(0,120)).filter(Boolean);else err=(d.error&&(d.error.message||d.error))||('HTTP '+r.status)}catch(e){err=e.message}}
+for(const q of TOP){try{const arr=srvOK()?await viaSrv(q[0]):await viaRss(q[0]);if(arr&&arr.length)items[q[1]]=arr;else err='koi result nahi'}catch(e){err=e.message;if(srvOK()){try{const arr=await viaRss(q[0]);if(arr&&arr.length)items[q[1]]=arr}catch(e2){}}}}try{await (window.__wxRefresh&&window.__wxRefresh())}catch(e){}
 if(Object.keys(items).length)L.put(KF,JSON.stringify({t:Date.now(),items}));else if(force)toast('Live info nahi mili: '+String(err).slice(0,80));
 busy=0;draw()}
 function esc(x){return String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
 function draw(msg){const b=document.getElementById('v16body');if(!b)return;const f=get();let h='';
-if(!isAdm()||!SRV())h='<small>Live info ke liye admin code aur Lexi Server chahiye. (Profile mein 🔑 aur server set karein.)</small>';
-else if(msg)h='<small>'+esc(msg)+'</small>';
+if(msg)h='<small>'+esc(msg)+'</small>';
 else if(!f)h='<small>Abhi tak kuch jama nahi hua. "Abhi update karo" dabayein.</small>';
 else{h='<small>Aakhri update: '+tm(f.t)+' · har 30 minute mein khud hota hai</small>';for(const l in f.items)h+='<div style="margin-top:8px"><b>'+esc(l)+'</b><div style="font-size:13px;line-height:1.45;color:var(--mu)">'+f.items[l].slice(0,3).map(esc).join('<br>')+'</div></div>'}
 b.innerHTML=h}
@@ -1799,6 +1801,61 @@ setTimeout(()=>collect(false),5000);setInterval(()=>collect(false),EVERY);
 try{document.addEventListener('visibilitychange',()=>{if(!document.hidden)collect(false)})}catch(e){}
 window.__feed={collect:collect,get:get};
 })()}catch(e){try{console.error('v16 layer',e)}catch(x){}}
+/* ===== LEXI v17: professional voice, script fix, live weather ===== */
+try{(function(){
+const AR=/[؀-ۿݐ-ݿ]+/g;
+const UM={'ا':'a','آ':'aa','أ':'a','إ':'i','ب':'b','پ':'p','ت':'t','ٹ':'t','ث':'s','ج':'j','چ':'ch','ح':'h','خ':'kh','د':'d','ڈ':'d','ذ':'z','ر':'r','ڑ':'r','ز':'z','ژ':'zh','س':'s','ش':'sh','ص':'s','ض':'z','ط':'t','ظ':'z','ع':'a','غ':'gh','ف':'f','ق':'q','ک':'k','ك':'k','گ':'g','ل':'l','م':'m','ن':'n','ں':'n','و':'o','ؤ':'o','ہ':'h','ۃ':'h','ة':'h','ھ':'h','ء':'','ی':'i','ي':'i','ى':'i','ئ':'i','ے':'e'};
+const VOW=new Set(['ا','آ','أ','إ','و','ؤ','ی','ي','ى','ے','ئ','ع']);
+const DIA=/[ً-ٰٟۖ-ۭ‌‍]/g;
+function urRoman(w){w=w.replace(DIA,'');const a=Array.from(w);let out='',prevC=false,nc=0;const initV=a.length&&VOW.has(a[0]);
+for(let i=0;i<a.length;i++){const c=a[i],r=UM[c];if(r===undefined){out+=c;prevC=false;continue}
+if(c==='ھ'&&prevC){out+='h';continue}
+const isV=VOW.has(c);
+if(!isV){if(prevC&&!(initV&&nc===1))out+='a';nc++;prevC=true}else prevC=false;
+out+=r}
+return out.replace(/^[a-z]/,m=>m.toUpperCase())}
+function normMix(t){t=String(t==null?'':t);if(!AR.test(t)){AR.lastIndex=0;return t}AR.lastIndex=0;
+const l=(t.match(/[A-Za-z]/g)||[]).length,ar=(t.match(/[؀-ۿݐ-ݿ]/g)||[]).length;
+const pref=L.get('ja_lang')||'auto';if(pref==='ur'||pref==='ar'||pref==='fa')return t;
+if(l<ar*1.5)return t;
+return t.replace(AR,w=>urRoman(w)).replace(/،/g,',').replace(/۔/g,'.').replace(/؟/g,'?')}
+window.__normMix=normMix;window.__urRoman=urRoman;
+try{const md0=md;md=function(src){return md0(normMix(src))}}catch(e){}
+try{const sp0=speak;speak=function(t,cb){return sp0(typeof t==='string'?normMix(t):t,cb)}}catch(e){}
+
+/* ---- live weather (Open-Meteo, free, no key) ---- */
+const WC=c=>c===0?'saaf aasman':c<=2?'halke badal':c===3?'abr aalood':(c===45||c===48)?'dhund':(c>=51&&c<=57)?'halki phuhaar':(c>=61&&c<=67)?'barish':(c>=71&&c<=77)?'barf':(c>=80&&c<=82)?'bochhar':(c>=95)?'garaj chamak ke saath barish':'mausam mila-jula';
+const CITYMAP={karachi:'Karachi','کراچی':'Karachi',lahore:'Lahore','لاہور':'Lahore',islamabad:'Islamabad','اسلام آباد':'Islamabad',rawalpindi:'Rawalpindi','راولپنڈی':'Rawalpindi',peshawar:'Peshawar','پشاور':'Peshawar',quetta:'Quetta','کوئٹہ':'Quetta',multan:'Multan','ملتان':'Multan',faisalabad:'Faisalabad','فیصل آباد':'Faisalabad',hyderabad:'Hyderabad','حیدرآباد':'Hyderabad',sialkot:'Sialkot','سیالکوٹ':'Sialkot',gujranwala:'Gujranwala','گوجرانوالہ':'Gujranwala'};
+const myCity=()=>(L.get('ja_city')||'Karachi').trim()||'Karachi';
+function cityIn(t){const x=String(t||'').toLowerCase();for(const k in CITYMAP)if(x.indexOf(k)>=0)return CITYMAP[k];return ''}
+async function jget(u,ms){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms||12000);try{const r=await fetch(u,{signal:ac.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(tm)}}
+async function wxText(city){city=city||myCity();let c=null;try{c=JSON.parse(L.get('ja_wx')||'null')}catch(e){}
+if(c&&c.city===city&&Date.now()-c.t<20*60e3)return c.x;
+const g=await jget('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name='+encodeURIComponent(city));const p=g.results&&g.results[0];if(!p)throw Error('city nahi mili');
+const w=await jget('https://api.open-meteo.com/v1/forecast?latitude='+p.latitude+'&longitude='+p.longitude+'&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&forecast_days=3&timezone=auto');
+const k=w.current,d=w.daily;if(!k)throw Error('data nahi mila');
+const x=p.name+': abhi '+Math.round(k.temperature_2m)+'°C (mehsoos '+Math.round(k.apparent_temperature)+'°C), '+WC(k.weather_code)+', nami '+Math.round(k.relative_humidity_2m)+'%, hawa '+Math.round(k.wind_speed_10m)+' km/h. Aaj: '+Math.round(d.temperature_2m_min[0])+'-'+Math.round(d.temperature_2m_max[0])+'°C, barish ka imkaan '+(d.precipitation_probability_max[0]||0)+'%. Kal: '+Math.round(d.temperature_2m_min[1])+'-'+Math.round(d.temperature_2m_max[1])+'°C, '+WC(d.weather_code[1])+'. Parson: '+Math.round(d.temperature_2m_min[2])+'-'+Math.round(d.temperature_2m_max[2])+'°C, '+WC(d.weather_code[2])+'.';
+L.put('ja_wx',JSON.stringify({city:city,t:Date.now(),x:x}));return x}
+window.__wxRefresh=async()=>{try{await wxText(myCity())}catch(e){}};window.__wxText=wxText;
+const WXRE=/(weather|mausam|temperature|\btemp\b|tapman|barish|garmi|sardi|موسم|ویدر|ٹمپریچر|درجہ حرارت|بارش|گرمی|سردی)/i;
+try{const wp0=webPrep;webPrep=async function(c,m,r){try{if(netOn()&&!(SRV()&&base()===SRV())){let u=null;for(let i=c.msgs.length-1;i>0;i--)if(c.msgs[i]===m){u=c.msgs[i-1];break}
+if(u&&u.role==='user'&&u.web==null&&!u.webTried&&WXRE.test(u.text||'')&&!/https?:\/\//.test(u.text||'')){u.webTried=1;m.text='🌐 Mausam dekh rahi hoon…';fill(r,m,true);let x='';try{x=await wxText(cityIn(u.text)||myCity())}catch(e){}m.text='';if(x)u.web='WEB CONTENT (live weather, fetched just now from Open-Meteo):\n'+x;fill(r,m,true);return}}}catch(e){}return wp0(c,m,r)}}catch(e){}
+
+/* ---- professional language rules (override older script rules) ---- */
+const PRO=' PROFESSIONAL VOICE AND LANGUAGE (these rules override every earlier script or language rule): '
++'1) Default reply language is clean Roman Urdu written ONLY in Latin letters, even when the user message arrives in Urdu script (voice input is transcribed in Urdu script) or Devanagari. Write every word, including names of people, apps and places, in Latin letters (Ahsan, WhatsApp, Karachi). NEVER mix Urdu, Arabic or Devanagari script with Latin letters in one reply. Use Urdu script only if the user explicitly asks for it or chose Urdu script as the reply language. If the user writes a full English sentence, answer completely in English. '
++'2) Spelling: use standard, consistent Roman Urdu (hai, hain, main, mein, nahi, kya, kyun, kaise, aap, aapka, ke, ki, ka, ko, se, par, aur, bhi, bahut, theek, shukriya, zaroor, bilkul, abhi, lekin, kyunki). Correct feminine self-reference (main kar sakti hoon, bata sakti hoon, dekh rahi hoon). Always aap, never tum or tu. '
++'3) Tone and grammar: sound like a polished, confident, high-end personal assistant: calm, precise, warm and respectful, never childish. Use complete, grammatically correct sentences with proper punctuation, no stuttering, no filler openers, no repeating the request back, no emoji in spoken replies. '
++'4) Be brief: a simple request gets one short sentence. Confirm actions in one sentence, for example: Ahsan ko call lagati hoon. | Torch on kar di. | Alarm subah 6 baje ka laga diya. '
++'5) The name Lexi: if the user starts with Lexi or a mishearing such as Laxi, Lexy or the Urdu-script spelling, they are addressing you. For example, Lexi ka kya weather hai means: Lexi, what is the weather? '
++'6) Live information: you always have today\'s date, and when shown below, LIVE WEATHER and LIVE HEADLINES fetched from the internet. Use them directly for weather, temperature and news questions; if the user names no city use their saved city. Never say that you cannot know the weather or that your data is not real-time, and never send the user to weather.com or another app. If something is not covered by live data and no web tool is available, say briefly that you could not fetch it just now. '
++'7) Speech recognition often mishears Roman Urdu words and names: infer the most likely meaning from context and answer that; ask a question only if it is truly unclear.';
+const lp1=window.__livePrompt;
+window.__livePrompt=function(){let p='';try{p=lp1?lp1():''}catch(e){}
+let wx='';try{const c=JSON.parse(L.get('ja_wx')||'null');if(L.get('ja_feed_on')!=='0'&&c&&c.x&&Date.now()-c.t<3*3600e3)wx=' LIVE WEATHER (updated '+new Date(c.t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+') '+c.x+' The user saved city is '+myCity()+'.'}catch(e){}
+return p+wx+PRO};
+setTimeout(()=>{try{window.__wxRefresh()}catch(e){}},3500);
+})()}catch(e){try{console.error('v17 layer',e)}catch(x){}}
 applyChatUI();openLive();setTimeout(()=>{try{if(LV.wl)LV.wl.release()}catch(e){}LV.wl=null},400);/*@PROTECT:ok*/window.__LEXI_OK=1;/*@/PROTECT*/
 
 })();
