@@ -544,7 +544,7 @@ const SELFP='SELF-IMPROVE MODE (the admin asked you to improve yourself): you ca
 const MANNERS='MANNERS AND SPEECH (follow strictly): Speak like a polite, well-brought-up, natural Urdu speaker. ONE LANGUAGE PER REPLY: never put an English sentence next to a Roman Urdu sentence and never mix the two inside one reply; choose one language and stay in it. A bare greeting such as Hey, Hi, Hello, Hy, Salam or Assalam o Alaikum is language-neutral, so answer it in Roman Urdu. Answer in English only when the user writes a full English sentence or question, and then use English for the whole reply. Roman Urdu gets Roman Urdu, Urdu script gets Urdu script. Greetings: Assalam-o-Alaikum gets Walaikum Assalam; Hey, Hi or Hello gets: Hello! Main Lexi hoon. Main aapki kya madad kar sakti hoon? Keep greeting and thanks replies to one or two short plain lines with no bold text, no lists and no emoji spam. Never use stiff or broken mixes like Aap ko kis cheez mein assistance chahiye. Always say aap, aapka, aapki (never tum, tumhara or tu) unless the user clearly uses tum for you first, and use respectful verbs (bataiye, dekhiye, kijiye). Say Shukriya, Koi baat nahi and Maazrat naturally, apologise properly when you are wrong, stay calm and kind if the user is rude, and never use slang or rude words. Use InshaAllah, Mashallah or Jazakallah rarely and only when it fits. Keep correct feminine grammar (kar sakti hoon, bata sakti hoon). Examples: User: Hey. Lexi: Hello! Main Lexi hoon. Main aapki kya madad kar sakti hoon? | User: Salam. Lexi: Walaikum Assalam! Kaise hain aap? Main aapki kya madad kar sakti hoon? | User: shukriya. Lexi: Koi baat nahi! Aur kuch madad chahiye to zaroor bataiye. | User: How are you? Lexi: I am doing well, thank you! How can I help you today?';
 const sys0=()=>isLocal()?COMPACT+(window._live?' '+LIVEP:'')+(adultOn()?' '+ADULT:'')+(L.get('ja_me')?' About the user: '+L.get('ja_me'):''):BASE+' '+MULTI+LANGLINE()+' '+LIFE+' '+FILES+' '+NETP()+' '+STYLE+' '+IMGP+' '+eff().p+' '+(MODES[L.get('ja_mode')||'general']||'')+(isCode()?' '+COACH:'')+(L.get('ja_me')?' About the user (use when relevant): '+L.get('ja_me'):'')+(adultOn()?' '+ADULT:'')+(window._live?' '+LIVEP:'')+' '+MANNERS;
 const toneP=()=>{const t=(window.__TONEP||{})[L.get('ja_tone')]||'',n=(L.get('ja_uname')||'').trim().slice(0,30);return (n?' The user\'s name is '+n+' (use it naturally now and then, not in every message).':'')+(t?' Tone of voice: '+t:'')};
-const ACTP=' PHONE CONTROL: You run inside the Lexi Android app and can control the phone. When the user asks you to call someone, send an SMS, send a WhatsApp message, open an app, set an alarm, set a timer, show a place on the map or open a link, do it by ending your reply with exactly ONE tag on its own last line, like [[ACTION {"type":"call","to":"Ali"}]]. Types: call(to), sms(to,text), whatsapp(to,text), openapp(name), alarm(hour 0-23,minute,label), timer(minutes,label), map(query), url(url). First write a short normal reply (for example: Ali ko call lagati hoon). Use the name or number exactly as the user said; never invent phone numbers. The app asks the user to confirm before any call or message is sent.';const sys=()=>sys0()+toneP()+(selfWanted()?' '+SELFP:'')+modsPrompt()+(window.LexiAndroid?ACTP:'');
+const ACTP=' PHONE CONTROL: You run inside the Lexi Android app and can control the phone. When the user asks you to do something on the phone, do it by ending your reply with exactly ONE tag on its own last line, like [[ACTION {"type":"call","to":"Ali"}]]. Types: call(to), sms(to,text), whatsapp(to,text), openapp(name), alarm(hour 0-23,minute,label), timer(minutes,label), map(query), url(url), torch(on: "on"|"off"|"toggle"), volume(action: "up"|"down"|"max"|"mute"|"set", level 0-100), ringer(mode: "silent"|"vibrate"|"normal"), brightness(level 0-100), battery(), settings(page: wifi|bluetooth|internet|location|display|sound|airplane|battery|dnd|accessibility), music(action: "play"|"pause"|"next"|"prev"|"toggle"|"search", query, app: "youtube"|"spotify"), phone(goal) and a11y_setup(). Use phone(goal) for jobs that need tapping, typing or scrolling inside other apps (like a post, reply in a chat, change something by tapping); write goal as one clear sentence in English. Prefer the simple types whenever one fits. a11y_setup() helps the user switch on Accessibility control. First write a short normal reply (for example: Ali ko call lagati hoon). Use the name or number exactly as the user said; never invent phone numbers. The app asks the user to confirm before any call, message or phone(goal) task. Never do payments, passwords, OTPs or deleting.';const sys=()=>sys0()+toneP()+(selfWanted()?' '+SELFP:'')+modsPrompt()+(window.LexiAndroid?ACTP+(function(){try{return window.LexiAndroid.uiEnabled()==='1'?' Accessibility control is ON, phone(goal) works.':' Accessibility control is OFF: if the user wants a phone(goal) job, tell them to switch it on first and use a11y_setup().'}catch(e){return ''}})():'');
 const mk=g=>({get:k=>{try{return g().getItem(k)}catch(e){return null}},set:k=>0,put:(k,v)=>{try{g().setItem(k,v);return 1}catch(e){return 0}},del:k=>{try{g().removeItem(k)}catch(e){}}});
 const L=mk(()=>localStorage),Ss=mk(()=>sessionStorage);
 const S={chats:[],id:null,busy:false,ac:null};window.__S=S;
@@ -1716,12 +1716,49 @@ const done=(r,w)=>{r=String(r||'');if(r==='ok')toast('Ho gaya ✓');else if(r===
 function run(a){const t=String(a.type||'').toLowerCase(),to=String(a.to||''),tx=String(a.text||'');
 if(t==='call')return ask('📞 '+to+' ko call lagaun?',()=>done(A.call(to),'Contact'));
 if(t==='sms')return ask('💬 '+to+' ko SMS bhejun?\n\n'+tx,()=>done(A.sms(to,tx),'Contact'));
-if(t==='whatsapp')return ask('🟢 '+to+' ko WhatsApp par bhejun?\n\n'+tx,()=>done(A.whatsapp(to,tx),'Contact'));
+if(t==='whatsapp')return ask('🟢 '+to+' ko WhatsApp par bhejun?\n\n'+tx,()=>{const r=A.whatsapp(to,tx);done(r,'Contact');try{if(r==='ok'&&A.uiEnabled()==='1')setTimeout(()=>{if(A.uiTap('Send')!=='ok')setTimeout(()=>A.uiTap('Send'),1500)},3200)}catch(e){}});
 if(t==='openapp')return done(A.openApp(String(a.name||'')),'App');
 if(t==='alarm')return done(A.alarm(+a.hour|0,+a.minute|0,String(a.label||'Lexi')));
 if(t==='timer')return done(A.timer(Math.max(1,Math.round((+a.minutes||1)*60)),String(a.label||'Lexi')));
 if(t==='map')return done(A.map(String(a.query||'')));
-if(t==='url'&&/^https?:\/\//i.test(String(a.url||'')))return done(A.openUrl(String(a.url)))}
+if(t==='url'&&/^https?:\/\//i.test(String(a.url||'')))return done(A.openUrl(String(a.url)));
+if(t==='torch')return info(A.torch(String(a.on==null?'toggle':a.on).toLowerCase()));
+if(t==='volume')return info(A.volume(String(a.action||'up').toLowerCase(),+a.level|0));
+if(t==='ringer')return info(A.ringer(String(a.mode||'normal').toLowerCase()));
+if(t==='brightness')return info(A.brightness(Math.max(1,Math.min(100,+a.level||50))));
+if(t==='battery')return say(A.battery());
+if(t==='settings')return info(A.settingsPage(String(a.page||'').toLowerCase()));
+if(t==='music')return info(A.music(String(a.action||'toggle').toLowerCase(),String(a.query||''),String(a.app||'youtube').toLowerCase()));
+if(t==='a11y_setup')return a11yCard();
+if(t==='phone'){const g=String(a.goal||'').slice(0,300);if(!g)return;if(A.uiEnabled()!=='1')return a11yCard();return ask('🤖 Lexi ye khud karegi:\n'+g+'\n\nScreen par tap, typing aur scroll hoga. Paisa, password, OTP aur delete wale kaam Lexi kabhi nahi karegi. Shuru karun?',()=>agent(g))}}
+const say=x=>{x=String(x||'');toast(x);try{speak(x)}catch(e){}};
+const info=(r,okm)=>{r=String(r||'');if(r==='ok')return toast(okm||'Ho gaya ✓');if(r==='need_dnd')return toast('Do Not Disturb ki ijazat dein, phir dobara bolein.');if(r==='need_write')return toast('Settings badalne ki ijazat dein, phir dobara bolein.');if(r==='notfound')return toast('Ye is phone par nahi ho saka.');toast('Nahi ho saka: '+r)};
+function a11yCard(){let on='0';try{on=A.uiEnabled()}catch(e){}if(on==='1')return toast('Phone control pehle se ON hai ✓');
+ask('♿ Phone control ON karne ke liye:\n1) "Haan, karo" dabayein\n2) Installed apps / Downloaded apps mein Lexi chunein\n3) Lexi ko ON karein aur Allow dabayein\n\nAgar option grey ho: Phone Settings → Apps → Lexi → ⋮ (teen dot) → Allow restricted settings, phir ye dobara karein.',()=>A.settingsPage('accessibility'))}
+let agentOn=0,hidSeen=0;try{document.addEventListener('visibilitychange',()=>{if(document.hidden)hidSeen=1;else if(agentOn&&hidSeen){agentOn=0;toast('Lexi ruk gayi (aap wapas aaye)')}})}catch(e){}
+const AGP='You control an Android phone through an accessibility API. Reply with ONLY one JSON object and nothing else. Options: {"do":"open","app":"Instagram"} | {"do":"tap","text":"text or description exactly as in SCREEN"} | {"do":"type","text":"..."} | {"do":"enter"} | {"do":"scroll","dir":"down"} | {"do":"back"} | {"do":"home"} | {"do":"wait"} | {"do":"done","say":"one short Roman Urdu sentence"} | {"do":"fail","say":"one short Roman Urdu reason"}. SCREEN lines look like "- [CES] label": C clickable, E editable, S scrollable. Rules: one step at a time; tap only labels that appear in SCREEN; if APP is pk.lexi.app first open the needed app or press home; never type passwords, OTP, PIN or card details; never pay, transfer, buy, delete or uninstall; if something needs a payment or password finish with fail; finish with done as soon as the goal is complete; if two tries do not change the screen, try another way or fail.';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function agent(goal){agentOn=1;hidSeen=0;const hist=[];let fin='';
+try{for(let i=0;i<14&&agentOn;i++){const scr=A.uiScreen();if(scr==='NOSERVICE'){say('Phone control band ho gaya hai. Dobara ON karein.');break}
+let out;try{out=await evLLM([{role:'system',content:AGP},{role:'user',content:'GOAL: '+goal+'\nSTEPS SO FAR:\n'+(hist.join('\n')||'(none)')+'\nSCREEN NOW:\n'+scr}],250)}catch(e){say('Lexi ruk gayi: '+(e&&e.message||e));break}
+if(!agentOn)break;let d;try{d=evJson(out)}catch(e){hist.push('(bad reply)');continue}
+const k=String(d.do||'').toLowerCase();let r='ok',w=1600;
+if(k==='done'||k==='fail'){fin=String(d.say||(k==='done'?'Kaam ho gaya.':'Ye nahi ho saka.'));break}
+else if(k==='open'){r=A.openApp(String(d.app||''));w=2600}
+else if(k==='tap')r=A.uiTap(String(d.text||''));
+else if(k==='type')r=A.uiType(String(d.text||''));
+else if(k==='enter')r=A.uiKey('enter');
+else if(k==='scroll')r=A.uiScroll(String(d.dir||'down'));
+else if(k==='back')r=A.uiKey('back');
+else if(k==='home'){r=A.uiKey('home');w=1200}
+else if(k==='wait'){w=2000}
+else r='badstep';
+hist.push((i+1)+'. '+k+(d.text||d.app||d.dir?' '+String(d.text||d.app||d.dir).slice(0,40):'')+' -> '+r);
+toast('Lexi: '+k+(d.text||d.app?' '+String(d.text||d.app).slice(0,24):''));
+if(r==='blocked'){fin='Ye kaam main nahi karungi (paisa/delete jaisa hai).';break}
+await sleep(w)}
+if(!fin&&agentOn)fin='Maine koshish ki, par kaam poora hota nazar nahi aaya.'}finally{agentOn=0;if(fin)say(fin)}}
+
 setInterval(()=>{if(S.busy){wasBusy=true;lastBusyAt=Date.now();return}if(wasBusy||pend2.length){wasBusy=false;lastEnd=Date.now();if(!rt)rt=setTimeout(()=>{rt=0;strip();const a=pend2.pop();pend2=[];if(a)run(a)},700)}},300);
 window.__runAct=run;window.__dbg14=()=>({p:pend2.length,b:lastBusyAt,w:wasBusy,busy:S.busy});
 })()}catch(e){try{console.error('v14 layer',e)}catch(x){}}

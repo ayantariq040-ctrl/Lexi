@@ -89,6 +89,7 @@ w('app/src/main/AndroidManifest.xml', '''<?xml version="1.0" encoding="utf-8"?>
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
 
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
@@ -123,8 +124,373 @@ w('app/src/main/AndroidManifest.xml', '''<?xml version="1.0" encoding="utf-8"?>
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".LexiA11y"
+            android:exported="true"
+            android:label="Lexi"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/lexi_a11y" />
+        </service>
     </application>
 </manifest>
+''')
+
+w('app/src/main/res/xml/lexi_a11y.xml', '''<?xml version="1.0" encoding="utf-8"?>
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagReportViewIds|flagRetrieveInteractiveWindows|flagIncludeNotImportantViews"
+    android:canRetrieveWindowContent="true"
+    android:canPerformGestures="true"
+    android:description="@string/a11y_desc"
+    android:notificationTimeout="100" />
+''')
+
+w('app/src/main/res/values/strings.xml', '''<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_desc">Lexi aap ke kehne par screen padhti hai aur tap, typing aur scroll karti hai. Password, paisa aur delete wale kaam kabhi nahi karti.</string>
+</resources>
+''')
+
+w('app/src/main/java/pk/lexi/app/LexiA11y.java', r'''package pk.lexi.app;
+
+import android.accessibilityservice.AccessibilityService;
+import android.accessibilityservice.GestureDescription;
+import android.content.Intent;
+import android.graphics.Path;
+import android.graphics.Rect;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.accessibility.AccessibilityEvent;
+import android.view.accessibility.AccessibilityNodeInfo;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.regex.Pattern;
+
+public class LexiA11y extends AccessibilityService {
+    static volatile LexiA11y inst;
+
+    private static final Pattern DENY = Pattern.compile(
+            "\\b(pay|payment|pay now|transfer|purchase|buy|buy now|send money|delete|uninstall|factory reset|erase|remove account|confirm order|place order|checkout|donate|subscribe|bhejo paisa)\\b");
+
+    @Override
+    protected void onServiceConnected() {
+        inst = this;
+        super.onServiceConnected();
+    }
+
+    @Override
+    public void onAccessibilityEvent(AccessibilityEvent event) {
+    }
+
+    @Override
+    public void onInterrupt() {
+    }
+
+    @Override
+    public boolean onUnbind(Intent intent) {
+        inst = null;
+        return super.onUnbind(intent);
+    }
+
+    @Override
+    public void onDestroy() {
+        inst = null;
+        super.onDestroy();
+    }
+
+    // ---------- screen reading ----------
+    static String dump() {
+        LexiA11y s = inst;
+        if (s == null) {
+            return "NOSERVICE";
+        }
+        AccessibilityNodeInfo r = s.getRootInActiveWindow();
+        if (r == null) {
+            return "EMPTY";
+        }
+        String pkg = String.valueOf(r.getPackageName());
+        StringBuilder sb = new StringBuilder();
+        sb.append("APP:").append(pkg);
+        if ("pk.lexi.app".equals(pkg)) {
+            sb.append(" (ye Lexi khud hai: pehle koi doosri app kholo ya home dabao)");
+        }
+        sb.append("\n");
+        int[] n = {0};
+        walk(r, sb, n, 0);
+        return sb.toString();
+    }
+
+    private static void walk(AccessibilityNodeInfo node, StringBuilder sb, int[] n, int depth) {
+        if (node == null || n[0] > 80 || sb.length() > 3800 || depth > 40) {
+            return;
+        }
+        if (!node.isVisibleToUser()) {
+            return;
+        }
+        CharSequence t = node.getText();
+        CharSequence d = node.getContentDescription();
+        CharSequence h = Build.VERSION.SDK_INT >= 26 ? node.getHintText() : null;
+        String label = "";
+        if (node.isPassword()) {
+            label = "[password field]";
+        } else if (t != null && t.length() > 0) {
+            label = t.toString();
+        } else if (d != null && d.length() > 0) {
+            label = d.toString();
+        } else if (h != null && h.length() > 0) {
+            label = h.toString();
+        }
+        boolean edit = node.isEditable();
+        boolean click = node.isClickable();
+        boolean scroll = node.isScrollable();
+        if (label.length() > 0 || edit || scroll) {
+            if (label.length() > 70) {
+                label = label.substring(0, 70);
+            }
+            label = label.replace("\n", " ");
+            StringBuilder f = new StringBuilder();
+            if (click) {
+                f.append('C');
+            }
+            if (edit) {
+                f.append('E');
+            }
+            if (scroll) {
+                f.append('S');
+            }
+            sb.append("- [").append(f).append("] ").append(label).append("\n");
+            n[0]++;
+        }
+        int c = node.getChildCount();
+        for (int i = 0; i < c; i++) {
+            walk(node.getChild(i), sb, n, depth + 1);
+        }
+    }
+
+    // ---------- helpers ----------
+    private static void collect(AccessibilityNodeInfo node, String q, List<AccessibilityNodeInfo> out, int depth) {
+        if (node == null || depth > 40 || out.size() > 30) {
+            return;
+        }
+        if (node.isVisibleToUser() && !node.isPassword()) {
+            String a = node.getText() == null ? "" : node.getText().toString().toLowerCase(Locale.ROOT);
+            String b = node.getContentDescription() == null ? "" : node.getContentDescription().toString().toLowerCase(Locale.ROOT);
+            String c = (Build.VERSION.SDK_INT >= 26 && node.getHintText() != null) ? node.getHintText().toString().toLowerCase(Locale.ROOT) : "";
+            if (a.contains(q) || b.contains(q) || c.contains(q)) {
+                out.add(node);
+            }
+        }
+        int cc = node.getChildCount();
+        for (int i = 0; i < cc; i++) {
+            collect(node.getChild(i), q, out, depth + 1);
+        }
+    }
+
+    private static String labelOf(AccessibilityNodeInfo n) {
+        String a = n.getText() == null ? "" : n.getText().toString();
+        String b = n.getContentDescription() == null ? "" : n.getContentDescription().toString();
+        return (a + " " + b).toLowerCase(Locale.ROOT);
+    }
+
+    private static AccessibilityNodeInfo findEditable(AccessibilityNodeInfo node, int depth) {
+        if (node == null || depth > 40) {
+            return null;
+        }
+        if (node.isVisibleToUser() && node.isEditable()) {
+            return node;
+        }
+        int c = node.getChildCount();
+        for (int i = 0; i < c; i++) {
+            AccessibilityNodeInfo r = findEditable(node.getChild(i), depth + 1);
+            if (r != null) {
+                return r;
+            }
+        }
+        return null;
+    }
+
+    private static AccessibilityNodeInfo findScrollable(AccessibilityNodeInfo node, int depth) {
+        if (node == null || depth > 40) {
+            return null;
+        }
+        if (node.isVisibleToUser() && node.isScrollable()) {
+            return node;
+        }
+        int c = node.getChildCount();
+        for (int i = 0; i < c; i++) {
+            AccessibilityNodeInfo r = findScrollable(node.getChild(i), depth + 1);
+            if (r != null) {
+                return r;
+            }
+        }
+        return null;
+    }
+
+    private boolean gestureTap(int x, int y) {
+        Path p = new Path();
+        p.moveTo(x, y);
+        GestureDescription.Builder b = new GestureDescription.Builder();
+        b.addStroke(new GestureDescription.StrokeDescription(p, 0, 80));
+        return dispatchGesture(b.build(), null, null);
+    }
+
+    private boolean swipe(int x1, int y1, int x2, int y2) {
+        Path p = new Path();
+        p.moveTo(x1, y1);
+        p.lineTo(x2, y2);
+        GestureDescription.Builder b = new GestureDescription.Builder();
+        b.addStroke(new GestureDescription.StrokeDescription(p, 0, 350));
+        return dispatchGesture(b.build(), null, null);
+    }
+
+    // ---------- actions ----------
+    static String tap(String text) {
+        LexiA11y s = inst;
+        if (s == null) {
+            return "NOSERVICE";
+        }
+        String q = text == null ? "" : text.toLowerCase(Locale.ROOT).trim();
+        if (q.length() == 0) {
+            return "notfound";
+        }
+        if (DENY.matcher(q).find()) {
+            return "blocked";
+        }
+        AccessibilityNodeInfo r = s.getRootInActiveWindow();
+        if (r == null) {
+            return "EMPTY";
+        }
+        List<AccessibilityNodeInfo> hits = new ArrayList<AccessibilityNodeInfo>();
+        collect(r, q, hits, 0);
+        if (hits.isEmpty()) {
+            return "notfound";
+        }
+        AccessibilityNodeInfo pick = hits.get(0);
+        for (AccessibilityNodeInfo h : hits) {
+            String t = h.getText() == null ? "" : h.getText().toString().toLowerCase(Locale.ROOT).trim();
+            String d = h.getContentDescription() == null ? "" : h.getContentDescription().toString().toLowerCase(Locale.ROOT).trim();
+            if (t.equals(q) || d.equals(q)) {
+                pick = h;
+                break;
+            }
+        }
+        if (DENY.matcher(labelOf(pick)).find()) {
+            return "blocked";
+        }
+        AccessibilityNodeInfo c = pick;
+        int guard = 0;
+        while (c != null && !c.isClickable() && guard++ < 8) {
+            c = c.getParent();
+        }
+        if (c != null && c.isClickable()) {
+            if (c.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
+                return "ok";
+            }
+        }
+        Rect b = new Rect();
+        pick.getBoundsInScreen(b);
+        if (b.width() > 0 && b.height() > 0 && s.gestureTap(b.centerX(), b.centerY())) {
+            return "ok";
+        }
+        return "error";
+    }
+
+    static String type(String text) {
+        LexiA11y s = inst;
+        if (s == null) {
+            return "NOSERVICE";
+        }
+        AccessibilityNodeInfo r = s.getRootInActiveWindow();
+        if (r == null) {
+            return "EMPTY";
+        }
+        AccessibilityNodeInfo f = r.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
+        if (f == null || !f.isEditable()) {
+            f = findEditable(r, 0);
+        }
+        if (f == null) {
+            return "noinput";
+        }
+        if (f.isPassword()) {
+            return "blocked";
+        }
+        f.performAction(AccessibilityNodeInfo.ACTION_FOCUS);
+        Bundle a = new Bundle();
+        a.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text == null ? "" : text);
+        return f.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, a) ? "ok" : "error";
+    }
+
+    static String scroll(String dir) {
+        LexiA11y s = inst;
+        if (s == null) {
+            return "NOSERVICE";
+        }
+        boolean down = !"up".equalsIgnoreCase(dir);
+        AccessibilityNodeInfo r = s.getRootInActiveWindow();
+        if (r != null) {
+            AccessibilityNodeInfo sc = findScrollable(r, 0);
+            if (sc != null && sc.performAction(down ? AccessibilityNodeInfo.ACTION_SCROLL_FORWARD : AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)) {
+                return "ok";
+            }
+        }
+        int w = s.getResources().getDisplayMetrics().widthPixels;
+        int h = s.getResources().getDisplayMetrics().heightPixels;
+        boolean ok = down ? s.swipe(w / 2, (int) (h * 0.75), w / 2, (int) (h * 0.30)) : s.swipe(w / 2, (int) (h * 0.30), w / 2, (int) (h * 0.75));
+        return ok ? "ok" : "error";
+    }
+
+    static String key(String name) {
+        LexiA11y s = inst;
+        if (s == null) {
+            return "NOSERVICE";
+        }
+        String k = name == null ? "" : name.toLowerCase(Locale.ROOT).trim();
+        boolean ok;
+        if ("back".equals(k)) {
+            ok = s.performGlobalAction(GLOBAL_ACTION_BACK);
+        } else if ("home".equals(k)) {
+            ok = s.performGlobalAction(GLOBAL_ACTION_HOME);
+        } else if ("recents".equals(k)) {
+            ok = s.performGlobalAction(GLOBAL_ACTION_RECENTS);
+        } else if ("notifications".equals(k)) {
+            ok = s.performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS);
+        } else if ("quick".equals(k)) {
+            ok = s.performGlobalAction(GLOBAL_ACTION_QUICK_SETTINGS);
+        } else if ("lock".equals(k)) {
+            ok = s.performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN);
+        } else if ("screenshot".equals(k)) {
+            ok = s.performGlobalAction(GLOBAL_ACTION_TAKE_SCREENSHOT);
+        } else if ("enter".equals(k)) {
+            AccessibilityNodeInfo r = s.getRootInActiveWindow();
+            AccessibilityNodeInfo f = r == null ? null : r.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
+            ok = false;
+            if (f != null && Build.VERSION.SDK_INT >= 30) {
+                ok = f.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.getId());
+            }
+            if (!ok) {
+                String[] tries = {"send", "search", "go", "done", "enter", "next"};
+                for (String t : tries) {
+                    if ("ok".equals(tap(t))) {
+                        ok = true;
+                        break;
+                    }
+                }
+            }
+        } else {
+            return "notfound";
+        }
+        return ok ? "ok" : "error";
+    }
+}
 ''')
 
 w('app/src/main/java/pk/lexi/app/MainActivity.java', r'''package pk.lexi.app;
@@ -731,6 +1097,207 @@ public class MainActivity extends Activity {
             }
             launch(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
             return "ok";
+        }
+
+        private boolean torchOn = false;
+
+        @JavascriptInterface
+        public String torch(String mode) {
+            try {
+                android.hardware.camera2.CameraManager cm = (android.hardware.camera2.CameraManager) getSystemService(android.content.Context.CAMERA_SERVICE);
+                for (String id : cm.getCameraIdList()) {
+                    Boolean f = cm.getCameraCharacteristics(id).get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE);
+                    if (f != null && f.booleanValue()) {
+                        boolean v = "toggle".equals(mode) ? !torchOn : ("on".equals(mode) || "true".equals(mode));
+                        cm.setTorchMode(id, v);
+                        torchOn = v;
+                        return "ok";
+                    }
+                }
+                return "notfound";
+            } catch (Exception e) {
+                return "error";
+            }
+        }
+
+        @JavascriptInterface
+        public String volume(String action, int level) {
+            try {
+                android.media.AudioManager am = (android.media.AudioManager) getSystemService(android.content.Context.AUDIO_SERVICE);
+                int st = android.media.AudioManager.STREAM_MUSIC;
+                int max = am.getStreamMaxVolume(st);
+                int cur = am.getStreamVolume(st);
+                int step = Math.max(1, Math.round(max / 6f));
+                int v = cur;
+                if ("up".equals(action)) {
+                    v = Math.min(max, cur + step);
+                } else if ("down".equals(action)) {
+                    v = Math.max(0, cur - step);
+                } else if ("max".equals(action)) {
+                    v = max;
+                } else if ("mute".equals(action)) {
+                    v = 0;
+                } else if ("set".equals(action)) {
+                    v = Math.max(0, Math.min(max, Math.round(max * level / 100f)));
+                } else {
+                    return "notfound";
+                }
+                am.setStreamVolume(st, v, android.media.AudioManager.FLAG_SHOW_UI);
+                return "ok";
+            } catch (Exception e) {
+                return "error";
+            }
+        }
+
+        @JavascriptInterface
+        public String ringer(String mode) {
+            try {
+                android.media.AudioManager am = (android.media.AudioManager) getSystemService(android.content.Context.AUDIO_SERVICE);
+                int m = "silent".equals(mode) ? android.media.AudioManager.RINGER_MODE_SILENT : ("vibrate".equals(mode) ? android.media.AudioManager.RINGER_MODE_VIBRATE : android.media.AudioManager.RINGER_MODE_NORMAL);
+                try {
+                    am.setRingerMode(m);
+                    return "ok";
+                } catch (SecurityException se) {
+                    if (m == android.media.AudioManager.RINGER_MODE_SILENT) {
+                        try {
+                            am.setRingerMode(android.media.AudioManager.RINGER_MODE_VIBRATE);
+                            return "ok";
+                        } catch (SecurityException se2) {
+                            // needs Do Not Disturb access
+                        }
+                    }
+                    launch(new Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS));
+                    return "need_dnd";
+                }
+            } catch (Exception e) {
+                return "error";
+            }
+        }
+
+        @JavascriptInterface
+        public String brightness(int pct) {
+            try {
+                if (!android.provider.Settings.System.canWrite(MainActivity.this)) {
+                    launch(new Intent(android.provider.Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + getPackageName())));
+                    return "need_write";
+                }
+                android.content.ContentResolver cr = getContentResolver();
+                android.provider.Settings.System.putInt(cr, android.provider.Settings.System.SCREEN_BRIGHTNESS_MODE, android.provider.Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL);
+                android.provider.Settings.System.putInt(cr, android.provider.Settings.System.SCREEN_BRIGHTNESS, Math.max(1, Math.min(255, Math.round(pct * 2.55f))));
+                return "ok";
+            } catch (Exception e) {
+                return "error";
+            }
+        }
+
+        @JavascriptInterface
+        public String battery() {
+            try {
+                Intent b = registerReceiver(null, new android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+                int lv = b.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1);
+                int sc = b.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100);
+                int stt = b.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1);
+                boolean ch = stt == android.os.BatteryManager.BATTERY_STATUS_CHARGING || stt == android.os.BatteryManager.BATTERY_STATUS_FULL;
+                int pct = Math.round(lv * 100f / sc);
+                return "Battery " + pct + "% hai" + (ch ? " aur charge ho rahi hai." : ".");
+            } catch (Exception e) {
+                return "error";
+            }
+        }
+
+        @JavascriptInterface
+        public String settingsPage(String which) {
+            String a;
+            if ("wifi".equals(which)) {
+                a = android.provider.Settings.Panel.ACTION_WIFI;
+            } else if ("internet".equals(which)) {
+                a = android.provider.Settings.Panel.ACTION_INTERNET_CONNECTIVITY;
+            } else if ("bluetooth".equals(which)) {
+                a = android.provider.Settings.ACTION_BLUETOOTH_SETTINGS;
+            } else if ("location".equals(which)) {
+                a = android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS;
+            } else if ("display".equals(which)) {
+                a = android.provider.Settings.ACTION_DISPLAY_SETTINGS;
+            } else if ("sound".equals(which)) {
+                a = android.provider.Settings.ACTION_SOUND_SETTINGS;
+            } else if ("airplane".equals(which)) {
+                a = android.provider.Settings.ACTION_AIRPLANE_MODE_SETTINGS;
+            } else if ("battery".equals(which)) {
+                a = "android.intent.action.POWER_USAGE_SUMMARY";
+            } else if ("dnd".equals(which)) {
+                a = android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS;
+            } else if ("accessibility".equals(which)) {
+                a = android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS;
+            } else {
+                a = android.provider.Settings.ACTION_SETTINGS;
+            }
+            launch(new Intent(a));
+            return "ok";
+        }
+
+        @JavascriptInterface
+        public String music(String action, String query, String app) {
+            try {
+                if ("search".equals(action)) {
+                    String q = query == null ? "" : query;
+                    if ("spotify".equals(app)) {
+                        launch(new Intent(Intent.ACTION_VIEW, Uri.parse("spotify:search:" + Uri.encode(q))));
+                    } else {
+                        launch(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(q))));
+                    }
+                    return "ok";
+                }
+                int code;
+                if ("play".equals(action)) {
+                    code = android.view.KeyEvent.KEYCODE_MEDIA_PLAY;
+                } else if ("pause".equals(action)) {
+                    code = android.view.KeyEvent.KEYCODE_MEDIA_PAUSE;
+                } else if ("next".equals(action)) {
+                    code = android.view.KeyEvent.KEYCODE_MEDIA_NEXT;
+                } else if ("prev".equals(action)) {
+                    code = android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS;
+                } else if ("stop".equals(action)) {
+                    code = android.view.KeyEvent.KEYCODE_MEDIA_STOP;
+                } else {
+                    code = android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE;
+                }
+                android.media.AudioManager am = (android.media.AudioManager) getSystemService(android.content.Context.AUDIO_SERVICE);
+                am.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, code));
+                am.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, code));
+                return "ok";
+            } catch (Exception e) {
+                return "error";
+            }
+        }
+
+        @JavascriptInterface
+        public String uiEnabled() {
+            return LexiA11y.inst != null ? "1" : "0";
+        }
+
+        @JavascriptInterface
+        public String uiScreen() {
+            return LexiA11y.dump();
+        }
+
+        @JavascriptInterface
+        public String uiTap(String text) {
+            return LexiA11y.tap(text);
+        }
+
+        @JavascriptInterface
+        public String uiType(String text) {
+            return LexiA11y.type(text);
+        }
+
+        @JavascriptInterface
+        public String uiScroll(String dir) {
+            return LexiA11y.scroll(dir);
+        }
+
+        @JavascriptInterface
+        public String uiKey(String name) {
+            return LexiA11y.key(name);
         }
 
         @JavascriptInterface
