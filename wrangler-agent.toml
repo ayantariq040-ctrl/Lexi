@@ -1,0 +1,8 @@
+name = "lexi-admin-agent"
+main = "agent-worker.js"
+compatibility_date = "2026-12-10"
+
+[vars]
+GEMINI_MODEL = "gemini-2.5-flash"
+OPENROUTER_MODEL = "meta-llama/llama-3.3-70b-instruct:free"
+GROQ_MODEL = "llama-3.3-70b-versatile"

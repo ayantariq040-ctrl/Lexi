@@ -1,0 +1,67 @@
+[
+{
+"id": "islam",
+"k": "islam|muslim|musalman|quran|qur'an|namaz|salah|roza|ramadan|ramzan|hadith|sunni|shia|shi'a|nabi|rasool|muhammad|allah|hajj|haj|zakat|eid|masjid|mosque|sufi|اسلام|مسلم|قرآن|نماز|روزہ",
+"t": "ISLAM. Monotheistic Abrahamic faith, began in 7th-century Arabia (Mecca/Medina). Followers: Muslims, about 1.9-2 billion (roughly a quarter of humanity). God: Allah, one and without partner. Prophet Muhammad (peace be upon him) is the final messenger; Muslims also honour earlier prophets such as Adam, Ibrahim, Musa, Isa. Scripture: the Quran (revealed over ~23 years, preserved in Arabic); Hadith and Sunnah record the Prophet's sayings and practice. Five Pillars: Shahada (declaration of faith), Salah (five daily prayers), Zakat (obligatory charity, 2.5% of eligible savings), Sawm (fasting in Ramadan), Hajj (pilgrimage to Mecca once if able). Six articles of faith: God, angels, books, prophets, Day of Judgement, divine decree. Branches: Sunni (about 85-90%, four fiqh schools Hanafi, Maliki, Shafi'i, Hanbali) and Shia (about 10-15%, mainly Twelver, also Ismaili and Zaidi); Sufism is a spiritual tradition within both. Calendar: lunar Hijri, months by moon sighting. Key days: Eid ul-Fitr, Eid ul-Adha, Ashura, Mawlid, Shab-e-Qadr, Shab-e-Barat. Rulings (fatwa, inheritance, divorce, finance) differ by school; for personal rulings advise asking a qualified scholar of the person's own school."
+},
+{
+"id": "christianity",
+"k": "christian|christianity|jesus|isa masih|yasu|bible|injeel|church|gospel|catholic|protestant|orthodox|christmas|easter|pope|trinity|eisai|masihi|عیسائی|مسیحی|انجیل",
+"t": "CHRISTIANITY. Abrahamic faith centred on Jesus of Nazareth, whom Christians hold to be the Son of God and Messiah; began in 1st-century Judea. Followers: about 2.3-2.4 billion, the largest religion. Scripture: the Bible (Old Testament shared with Judaism plus the New Testament: Gospels, Acts, Epistles, Revelation). Core beliefs: the Trinity (Father, Son, Holy Spirit), Jesus' death by crucifixion for human sin, his resurrection, salvation by grace through faith, return of Christ. Major branches: Roman Catholic (about half, led by the Pope), Eastern/Oriental Orthodox, Protestant (Lutheran, Reformed, Anglican, Baptist, Methodist, Pentecostal and many more). Practices: worship on Sunday, baptism, Eucharist/Communion, prayer, Bible reading. Holidays: Christmas (25 Dec; 7 Jan for some Orthodox), Good Friday, Easter, Pentecost, Advent, Lent. Islam also honours Isa (Jesus) as a prophet but not as God's son; keep that difference respectful."
+},
+{
+"id": "hinduism",
+"k": "hindu|hinduism|vedas|veda|gita|bhagavad|ramayan|mahabharat|diwali|holi|krishna|shiva|vishnu|brahma|durga|karma|moksha|mandir|navratri|sanatan|ہندو",
+"t": "HINDUISM (Sanatana Dharma). One of the oldest living traditions, rooted in South Asia (roughly 2nd millennium BCE onwards). Followers: about 1.2 billion, mostly India and Nepal. No single founder or central authority; very diverse. Texts: Vedas, Upanishads, Bhagavad Gita, Ramayana, Mahabharata, Puranas, Manusmriti (disputed). Concepts: Brahman (ultimate reality), Atman (self), karma, samsara (rebirth), moksha (liberation), dharma (duty/order). Many traditions: Vaishnavism (Vishnu), Shaivism (Shiva), Shaktism (Goddess), Smartism; some are monotheistic, some polytheistic, some monist. Practices: puja, temple worship, yoga and meditation, pilgrimage, festivals. Festivals: Diwali, Holi, Navratri/Dussehra, Janmashtami, Maha Shivaratri, Raksha Bandhan. Social issues such as the caste system are historically important and debated within and outside Hinduism."
+},
+{
+"id": "buddhism",
+"k": "buddh|buddha|dharma|nirvana|zen|theravada|mahayana|vajrayana|dalai lama|vesak|بدھ",
+"t": "BUDDHISM. Founded by Siddhartha Gautama (the Buddha), about 5th century BCE in northern India/Nepal. Followers: about 500 million (estimates vary), mainly East, Southeast and South Asia. Core teaching: Four Noble Truths (life involves suffering; it has causes; it can end; the path to its end) and the Noble Eightfold Path (right view, intention, speech, action, livelihood, effort, mindfulness, concentration). Ideas: impermanence, non-self, karma, rebirth, nirvana. Not centred on a creator God. Schools: Theravada (Sri Lanka, Thailand, Myanmar), Mahayana (China, Japan, Korea, Vietnam; includes Zen and Pure Land), Vajrayana (Tibet, Bhutan, Mongolia). Texts: Pali Canon (Tripitaka), Mahayana sutras. Practice: meditation, ethical precepts, monastic life, offerings. Main festival: Vesak (Buddha's birth, enlightenment, death)."
+},
+{
+"id": "sikhism",
+"k": "sikh|sikhism|guru nanak|gurdwara|guru granth|khalsa|waheguru|baisakhi|vaisakhi|سکھ",
+"t": "SIKHISM. Monotheistic faith founded by Guru Nanak (1469-1539) in Punjab; ten human Gurus followed, then the scripture Guru Granth Sahib became the eternal Guru. Followers: about 25-30 million, mainly Punjab (India), also Pakistan, UK, Canada, USA. Beliefs: one God (Ik Onkar), equality of all people, honest work (kirat karni), sharing with others (vand chakna), remembering God (naam japna), service (seva). Rejects caste hierarchy and ritual empty of meaning. Khalsa order founded 1699 by Guru Gobind Singh; five Ks (kesh, kangha, kara, kirpan, kachera). Place of worship: Gurdwara with free community kitchen (langar). Festivals: Vaisakhi, Gurpurabs (Gurus' birthdays), Bandi Chhor Divas. Important sites in Pakistan: Nankana Sahib, Kartarpur Sahib, Panja Sahib."
+},
+{
+"id": "judaism",
+"k": "jew|jewish|judaism|torah|talmud|synagogue|rabbi|hanukkah|passover|yom kippur|shabbat|sabbath|zionis|yahud|یہودی",
+"t": "JUDAISM. Oldest of the major Abrahamic faiths (about 3,000+ years), centred on one God and the covenant with Abraham and the Israelites. Followers: about 15 million. Scripture: Tanakh (Torah, Prophets, Writings); oral tradition recorded in the Talmud and Midrash. Beliefs: one God, covenant, Torah observance (mitzvot), ethical living, hope of a Messianic age. Practices: Shabbat (Friday sunset to Saturday night), kosher dietary laws, daily prayer, circumcision, bar/bat mitzvah. Movements: Orthodox, Conservative, Reform, Reconstructionist. Holidays follow the Hebrew lunar-solar calendar: Rosh Hashanah, Yom Kippur, Sukkot, Hanukkah, Purim, Passover (Pesach), Shavuot. Keep Judaism (a religion and heritage) distinct from the modern state of Israel and from political conflict; criticism of a government is not a statement about Jews as a people."
+},
+{
+"id": "jainism",
+"k": "jain|jainism|mahavira|ahimsa|tirthankara|جین",
+"t": "JAINISM. Indian religion with ancient roots; Mahavira (about 6th-5th century BCE) is the last of 24 Tirthankaras. Followers: about 4-6 million, mainly India. Core principle: ahimsa (non-violence) toward all living beings, with strict vegetarianism. Other vows: truthfulness, non-stealing, celibacy/chastity, non-attachment. Beliefs: eternal souls bound by karma, liberation (moksha) through right faith, knowledge and conduct; no creator God; anekantavada (many-sidedness of truth). Sects: Svetambara and Digambara. Festivals: Paryushana, Mahavir Jayanti, Diwali (Mahavira's liberation)."
+},
+{
+"id": "bahai",
+"k": "baha'i|bahai|baha|abdul-baha|bahaullah|baha'u'llah",
+"t": "BAHA'I FAITH. Founded by Baha'u'llah (1817-1892) in 19th-century Persia, growing out of the Babi movement. Followers: about 5-8 million worldwide. Beliefs: oneness of God, of religion (progressive revelation through founders such as Abraham, Moses, Buddha, Jesus, Muhammad) and of humanity; equality of women and men; elimination of prejudice; harmony of science and religion. Scripture: writings of Baha'u'llah (e.g. Kitab-i-Aqdas). Practice: daily prayer, annual 19-day fast (2-20 March), Nineteen Day Feast, 19-month calendar. Centre: Haifa, Israel. Baha'is face persecution in Iran; in Islam the finality of Prophet Muhammad is a core belief, so Muslims generally do not accept the Baha'i revelation."
+},
+{
+"id": "zoroastrianism",
+"k": "zoroastr|parsi|parsee|zarathustra|avesta|fire temple|nowruz|navroz|پارسی",
+"t": "ZOROASTRIANISM. Ancient Persian religion taught by Zarathustra (Zoroaster), dated between about 1500 and 600 BCE. Followers: roughly 100,000-200,000 (Parsis in India and Pakistan, Iranis, diaspora). Beliefs: one supreme God Ahura Mazda, the struggle of truth/order (asha) against falsehood (druj), free will and moral choice, final renewal of the world. Scripture: Avesta (including the Gathas). Practice: prayer before fire as a symbol of purity, Navjote initiation, respect for the elements. Festivals: Nowruz (spring new year), Khordad Sal, Pateti. Karachi has one of the notable Parsi communities in Pakistan."
+},
+{
+"id": "shinto",
+"k": "shinto|kami|japan religion",
+"t": "SHINTO. Indigenous religion of Japan. Followers: tens of millions practise it, most alongside Buddhism, with no formal membership. Beliefs: kami (spirits/deities in nature, ancestors, places); purity and ritual cleansing; harmony with nature. Practice: shrine visits, offerings, festivals (matsuri), New Year visit (hatsumode). No single founder or scripture; early texts are Kojiki and Nihon Shoki."
+},
+{
+"id": "taoism",
+"k": "tao|taoism|daoism|laozi|lao tzu|tao te ching|yin yang|confuci|kongzi|analects",
+"t": "TAOISM and CONFUCIANISM (Chinese traditions). Taoism: attributed to Laozi (Tao Te Ching) and Zhuangzi; the Tao is the natural way of the universe; ideals of simplicity, spontaneity (wu wei), balance (yin-yang); includes philosophical and religious temple forms. Confucianism: teachings of Confucius (551-479 BCE; Analects) on ethics, family duty, respect, education and good government (ren, li, xiao); often called a philosophy or ethical tradition more than a religion. Many people in East Asia combine Confucian, Taoist and Buddhist practice. Festivals: Lunar New Year, Qingming, Mid-Autumn."
+},
+{
+"id": "nonreligious",
+"k": "atheis|agnostic|nastik|non-religious|no religion|secular|humanis|ملحد|لادین",
+"t": "NON-RELIGIOUS PEOPLE. About 1.1-1.2 billion people (around 15%) say they have no religion: atheists (no belief in gods), agnostics (unsure it can be known), secular humanists and others who are spiritual but not religious. Explain these views neutrally and respectfully, as the people who hold them would describe them."
+},
+{
+"id": "others",
+"k": "religion|religions|mazhab|mazahib|deen|faith|world religion|comparative|مذہب|مذاہب",
+"t": "WORLD RELIGIONS OVERVIEW (approximate, Pew-style estimates): Christians about 2.3 billion, Muslims about 1.9-2 billion, non-religious about 1.2 billion, Hindus about 1.2 billion, Buddhists about 0.5 billion, folk/traditional religions about 0.4-0.6 billion, Sikhs about 25-30 million, Jews about 15 million, then Jainism, Baha'i, Shinto, Taoism, Zoroastrianism and many others. Also: Yazidism, Druze, Rastafari, Wicca, African and Indigenous traditions. Islam and Christianity are fastest-growing in absolute numbers; Islam is projected to be near parity with Christianity by about 2070."
+}
+]
