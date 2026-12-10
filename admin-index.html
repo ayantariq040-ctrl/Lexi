@@ -1322,10 +1322,7 @@ async function sha256(s){const h=await crypto.subtle.digest('SHA-256',new TextEn
 const evUrl=()=>{const c=evCfg();return '/repos/'+c.owner+'/'+c.repo+'/contents/'+c.path.split('/').map(encodeURIComponent).join('/')};
 async function evGet(ref){const j=await ghApi(evUrl()+'?ref='+encodeURIComponent(ref||evCfg().branch),{cache:'no-store'});return{sha:j.sha,text:b64d(j.content||'')}}
 async function evPut(text,msg,sha){return ghApi(evUrl(),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,content:b64e(text),sha:sha,branch:evCfg().branch})})}
-function lcAgentCfg(){try{return JSON.parse(localStorage.getItem('lc_agent_backend')||'{}')||{}}catch(e){return{}}}
-async function evLLM(messages,max){window._evCalls=(window._evCalls||0)+1;const cfg=lcAgentCfg();
-if(cfg.url&&cfg.token){const u=cfg.url.replace(/\/+$/,'')+'/agent/chat';let mo='';try{mo=String(model()||'')}catch(e){}const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),90000);let r;try{r=await fetch(u,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','X-Lexi-Admin':cfg.token},body:JSON.stringify({messages:messages,max_tokens:max||1800,model:/\//.test(mo)?mo:''})})}catch(e){throw new Error('Lexi Agent Worker tak pahunch nahi saki ('+(e&&e.name==='AbortError'?'der ho gayi':'network/URL')+').')}finally{clearTimeout(tm)}let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error('Lexi Agent Worker ['+r.status+']: '+String(j.error||j.message||'Request fail').slice(0,220));return String(j.content||'')}
-if(PROV()!=='openai')throw new Error('Agent ke liye OpenAI-compatible provider chahiye, ya Lexi Code me 🔌 se Agent Backend connect karein. OpenRouter base URL + key bhi chal sakti hai.');
+async function evLLM(messages,max){window._evCalls=(window._evCalls||0)+1;if(PROV()!=='openai')throw new Error('Ye feature abhi sirf OpenAI-compatible provider (Lexi Server ya Groq) par chalta hai.');
 const r=await fetch(base()+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key()},body:JSON.stringify({model:model(),messages:messages,temperature:.2,stream:false,max_tokens:max||1800})});
 if(!r.ok){let m='';try{const j=await r.json();m=(j.error&&j.error.message)||j.message||''}catch(e){}throw new Error('Model ne jawab nahi diya ['+r.status+'] '+m.slice(0,200))}
 const j=await r.json();return(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||''}
@@ -2209,6 +2206,15 @@ const s=document.getElementById('lvsend');if(s&&!s.querySelector('svg'))s.innerH
 skin();let n=0;const iv=setInterval(()=>{skin();if(++n>30)clearInterval(iv)},400);
 })()}catch(e){try{console.error('v25 layer',e)}catch(x){}}
 
+/* ===== LEXI v29: Agent Backend core (evLLM ko worker se jodna) ===== */
+function lcNormUrl(u){u=String(u||'').trim().replace(/\s+/g,'');if(!u)return'';if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(u))u='https://'+u;u=u.replace(/^http:\/\//i,'https://');try{const x=new URL(u);return /\./.test(x.hostname)?x.origin:''}catch(e){return''}}
+function lcAgentCfg(){try{const c=JSON.parse(localStorage.getItem('lc_agent_backend')||'{}')||{};if(c.url)c.url=lcNormUrl(c.url);return c}catch(e){return{}}}
+try{const evLLM0=evLLM;evLLM=async function(messages,max){const cfg=lcAgentCfg();
+if(cfg.url&&cfg.token){window._evCalls=(window._evCalls||0)+1;let mo='';try{mo=String(model()||'')}catch(e){}const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),90000);let r;
+try{r=await fetch(cfg.url+'/agent/chat',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','X-Lexi-Admin':cfg.token},body:JSON.stringify({messages:messages,max_tokens:max||1800,model:/\//.test(mo)?mo:''})})}catch(e){throw new Error('Lexi Agent Worker tak pahunch nahi saki ('+(e&&e.name==='AbortError'?'der ho gayi':'network/URL')+').')}finally{clearTimeout(tm)}
+let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error('Lexi Agent Worker ['+r.status+']: '+String(j.error||j.message||'Request fail').slice(0,220));return String(j.content||'')}
+return evLLM0(messages,max)}}catch(e){try{console.error('v29 agentcore',e)}catch(x){}}
+
 /* ===== LEXI v26/v27: LEXI CODE — Claude-Code-style coding agent inside Lexi ===== */
 try{(function(){
 const $=id=>document.getElementById(id);
@@ -2234,7 +2240,7 @@ explain:['Explainer','Explain the project to a beginner: what each file does, ho
 build:['Builder','Act as a senior engineer. Implement the goal fully with clean, working files. Run the preview and fix any errors before finishing.'],
 docs:['Docs Writer','Write a clear README.md for the project: what it is, features, how to use it, file overview and how to deploy it on GitHub Pages.']};
 function getSK(c){if(!c)return null;if(SK[c])return SK[c];const f=P().files['skills/'+c+'.md'];return f!=null?[c,f.slice(0,2500)]:null}
-const HELP='Commands: /agents (4 sub-agents) · /ralph (khud theek karne wala loop) · /compact · /autodream · /skills · /mcp · /plan (pehle plan, phir approve) · /init (LEXI.md banao) · /undo · /clear · /review · /debug · /architect · /secure · /perf · /team · /ui · /pm · /test · /explain · /docs';
+const HELP='Commands: /github (apni repo kholo/push) · /agents (4 sub-agents) · /ralph (khud theek karne wala loop) · /compact · /autodream · /skills · /mcp · /plan (pehle plan, phir approve) · /init (LEXI.md banao) · /undo · /clear · /review · /debug · /architect · /secure · /perf · /team · /ui · /pm · /test · /explain · /docs';
 /* ---------- build preview html ---------- */
 const CAP='<script>(function(){var M=function(){var d={};return{getItem:function(k){return k in d?d[k]:null},setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}};["localStorage","sessionStorage"].forEach(function(n){try{window[n].getItem("x")}catch(e){try{Object.defineProperty(window,n,{value:M(),configurable:true})}catch(e2){}}});var P=function(t,a){try{parent.postMessage({lc:1,t:t,m:[].map.call(a,function(x){try{return typeof x==="object"?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(" ")},"*")}catch(e){}};["log","warn","error","info"].forEach(function(k){var o=console[k];console[k]=function(){P(k,arguments);try{o.apply(console,arguments)}catch(e){}}});addEventListener("error",function(e){P("error",[e.message+(e.lineno?" (line "+e.lineno+")":"")])});addEventListener("unhandledrejection",function(e){P("error",["Promise: "+(e.reason&&e.reason.message||e.reason)])})})()<\/script>';
 function bundle(cap){const F=P().files;let h=F['index.html'];if(h==null){const k=Object.keys(F).find(x=>/\.html?$/i.test(x));h=k?F[k]:null}
@@ -2250,6 +2256,18 @@ function renderCon(){const c=$('lc-con');if(!c)return;c.innerHTML=CON.length?CON
 function runHidden(){return new Promise(res=>{const h=bundle(1);if(h==null)return res('No HTML file in the project yet (create index.html).');CON=[];renderCon();
 const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts allow-modals');f.style.cssText='position:fixed;left:-9999px;width:360px;height:640px;border:0';f.srcdoc=h;document.body.appendChild(f);
 setTimeout(()=>{f.remove();const e=CON.filter(x=>x.t==='error'),o=CON.filter(x=>x.t!=='error').slice(0,12);let r=e.length?'ERRORS:\n'+e.slice(0,10).map(x=>'- '+x.m).join('\n'):'Loaded with no errors.';if(o.length)r+='\nCONSOLE:\n'+o.map(x=>'- '+x.t+': '+x.m).join('\n');res(r)},1800)})}
+/* ---------- zip import (store + deflate) ---------- */
+async function unzipTo(buf){const u=new Uint8Array(buf),dv=new DataView(buf);let e=-1;for(let i=u.length-22;i>=Math.max(0,u.length-66000);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}if(e<0)throw new Error('Ye zip file nahi lagti');
+const n=dv.getUint16(e+10,true);let c=dv.getUint32(e+16,true);const out={},dec=new TextDecoder('utf-8'),ent=[];
+for(let k=0;k<n;k++){if(dv.getUint32(c,true)!==0x02014b50)break;const m=dv.getUint16(c+10,true),cs=dv.getUint32(c+20,true),nl=dv.getUint16(c+28,true),xl=dv.getUint16(c+30,true),cl=dv.getUint16(c+32,true),lo=dv.getUint32(c+42,true),nm=dec.decode(u.subarray(c+46,c+46+nl));ent.push({m,cs,lo,nm});c+=46+nl+xl+cl}
+const txt=/\.(html?|css|js|mjs|json|md|txt|py|yml|yaml|toml|xml|svg|csv|java|kt|ts|tsx|jsx|sh|gradle|properties)$/i;let pre='';const files=ent.filter(x=>!/\/$/.test(x.nm)&&!/(^|\/)(__MACOSX|\.git)\//.test(x.nm));
+if(files.length&&files.every(x=>x.nm.includes('/')&&x.nm.split('/')[0]===files[0].nm.split('/')[0]))pre=files[0].nm.split('/')[0]+'/';let skipped=0;
+for(const x of files){const nm=x.nm.slice(pre.length).replace(/\.\.+/g,'');if(!nm||!txt.test(nm)||x.cs>3e6){skipped++;continue}const nl=dv.getUint16(x.lo+26,true),xl=dv.getUint16(x.lo+28,true),d=u.subarray(x.lo+30+nl+xl,x.lo+30+nl+xl+x.cs);let b;
+if(x.m===0)b=d;else if(x.m===8){if(typeof DecompressionStream==='undefined'){skipped++;continue}b=new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}else{skipped++;continue}
+if(b.length>1.5e6){skipped++;continue}out[nm]=dec.decode(b)}
+return{files:out,skipped}}
+function pickZip(){const i=document.createElement('input');i.type='file';i.accept='.zip,application/zip';i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;try{toast('Zip padh rahi hoon…');const r=await unzipTo(await f.arrayBuffer());const names=Object.keys(r.files);if(!names.length)return toast('Zip mein koi text file nahi mili');
+const nm=f.name.replace(/\.zip$/i,'').replace(/[^\w.-]/g,'-').slice(0,40)||'zip-project';if(ST.projects[nm]&&!confirm(nm+' project pehle se hai. Uski files in files se badal du?'))return;if(!ST.projects[nm])ST.projects[nm]={files:{},t:Date.now(),todos:''};Object.assign(ST.projects[nm].files,r.files);ST.cur=nm;save();projSel();renderFiles();setTab('files');msg('a done','📦 <b>'+names.length+' file</b> project <b>'+esc(nm)+'</b> mein aa gayi'+(r.skipped?' ('+r.skipped+' binary/bari file chhodi)':'')+'. Ab ⬆ GitHub se ek hi commit mein upload kar sakte ho (folders ke saath).')}catch(e){toast('Zip nahi khuli: '+(e&&e.message||e))}};i.click()}
 /* ---------- zip (store) ---------- */
 const CT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc=b=>{let c=~0;for(let i=0;i<b.length;i++)c=CT[(c^b[i])&255]^(c>>>8);return(~c)>>>0};
@@ -2261,11 +2279,12 @@ let cs=0;cd.forEach(x=>cs+=x.length);const n=Object.keys(files).length;
 const end=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(n),...u16(n),...u32(cs),...u32(off),0,0]);return new Blob([...parts,...cd,end],{type:'application/zip'})}
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 /* ---------- agent ---------- */
-const SYS=`You are Lexi Code, an expert software engineer agent working inside the user's project in a phone-browser sandbox. You can only build plain web projects: HTML, CSS, JavaScript (no build step, no npm), JSON, Markdown, SVG. You cannot run shell commands, Python or Node or install packages. If a library is truly needed use a <script> tag from cdnjs.cloudflare.com, cdn.jsdelivr.net/npm or unpkg.com with an exact version.
+const SYS=`You are Lexi Code, an expert software engineer agent working inside the user's project in a phone-browser sandbox. You build plain web projects: HTML, CSS, JavaScript, JSON, Markdown, SVG (the in-app preview needs no build step and no npm). You cannot run shell commands, Python or Node or install packages. If a library is truly needed use a <script> tag from cdnjs.cloudflare.com, cdn.jsdelivr.net/npm or unpkg.com with an exact version.
 Work like Claude Code: understand the request, plan briefly, make small correct changes, verify with <run/>, then summarise.
 Every turn: write 1-3 short lines of reasoning, then one or more tool tags (no markdown code fences anywhere):
 <list/> list project files
-<read path="file"/> read a file
+<read path="file"/> read a file (add from="10" to="80" to read only those lines of a big file)
+<grep pattern="text"/> search all project files, returns file:line matches
 <write path="file">complete file content</write> create or fully replace a file
 <edit path="file"><find>exact existing text (short, unique)</find><replace>new text</replace></edit> change part of a file; read the file first if unsure of the exact text
 <delete path="file"/>
@@ -2275,15 +2294,18 @@ Every turn: write 1-3 short lines of reasoning, then one or more tool tags (no m
 <ask>one question</ask> only if you are truly blocked
 <plan>numbered steps</plan> (only in plan mode)
 <done>final summary for the user: what you built or changed, how to try it, what is left</done>
-Rules: use <edit> for small changes to existing files; use <write> for new files; after creating or changing a page call <run/> and fix every error before <done>; keep it mobile-first, responsive and accessible with loading and error states; localStorage works in the preview only as temporary memory; never put API keys or secrets in code; do not invent files you did not create; stay inside the user's request; at most 12 turns. Reply to the user in the language they write in (English, Roman Urdu, Hindi, Urdu script); code, comments and file names stay in English.`;
+MULTI-FILE WORK (like Claude Code): for anything bigger than a toy, first write a <plan> or <todos> with the file tree, then create SMALL focused files (usually under 300 lines each) in folders: index.html, css/style.css, js/<feature>.js, assets/, README.md. Link them with relative paths (<link href="css/style.css">, <script src="js/app.js">), the preview inlines them. Put many <write> tags in ONE turn instead of one file per turn. Never paste one giant file when it can be split. For big existing files use <grep/> and <read from/to> instead of reading everything. If the project has build.py and a src/ folder, edit the files inside src/ and never admin-index.html (it is generated). Never modify text between @PROTECT markers.
+Rules: use <edit> for small changes to existing files; use <write> for new files; after creating or changing a page call <run/> and fix every error before <done>; keep it mobile-first, responsive and accessible with loading and error states; localStorage works in the preview only as temporary memory; never put API keys or secrets in code; do not invent files you did not create; stay inside the user's request; at most 24 turns. Reply to the user in the language they write in (English, Roman Urdu, Hindi, Urdu script); code, comments and file names stay in English.`;
 let running=false,planMode=false,waiter=null,snap=null,runId=0;
-const TAG=/<(write|edit|read|delete|list|todos|run|ask|done|plan)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/g;
+const TAG=/<(write|edit|read|grep|delete|list|todos|run|ask|done|plan)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/g;
 const attr=(s,n)=>{const m=new RegExp(n+'=["\']([^"\']+)["\']').exec(s||'');return m?m[1].replace(/^\.?\//,'').replace(/\.\.+/g,''):''};
 const unfence=s=>s.replace(/^\s*\n/,'').replace(/\n\s*$/,'').replace(/^```[\w-]*\n/,'').replace(/\n```$/,'');
 function parse(out){const tools=[];let m;TAG.lastIndex=0;while((m=TAG.exec(out))){const k=m[1],a=m[2],b=m[3]||'';
 if(k==='write')tools.push({k,path:attr(a,'path'),body:unfence(b)});
 else if(k==='edit'){const f=/<find>([\s\S]*?)<\/find>/.exec(b),r=/<replace>([\s\S]*?)<\/replace>/.exec(b);tools.push({k,path:attr(a,'path'),f:f?f[1].replace(/^\n|\n$/g,''):'',r:r?r[1].replace(/^\n|\n$/g,''):''})}
-else if(k==='read'||k==='delete')tools.push({k,path:attr(a,'path')});
+else if(k==='read')tools.push({k,path:attr(a,'path'),from:+attr(a,'from')||0,to:+attr(a,'to')||0});
+else if(k==='grep'){const g=/pattern="([^"]+)"|pattern='([^']+)'/.exec(a||'');tools.push({k,body:g?(g[1]||g[2]):b.trim()})}
+else if(k==='delete')tools.push({k,path:attr(a,'path')});
 else tools.push({k,body:b.trim()})}
 const text=out.replace(TAG,'').replace(/```[\s\S]*?```/g,'').trim();return{tools,text}}
 const lines=s=>String(s).split('\n').length;
@@ -2299,7 +2321,9 @@ function setRun(on){running=on;const s=$('lc-send');if(s){s.textContent=on?'■'
 function waitUser(){return new Promise(r=>{waiter=r})}
 async function exec(t){const F=P().files;
 if(t.k==='list'){tool('b','List files');return tree()}
-if(t.k==='read'){if(F[t.path]==null){tool('r','Read '+t.path,'not found');return 'READ '+t.path+': FILE NOT FOUND'}tool('b','Read '+t.path,lines(F[t.path])+' lines');return 'READ '+t.path+':\n'+F[t.path].slice(0,14000)+(F[t.path].length>14000?'\n...[truncated]':'')}
+if(t.k==='read'){if(F[t.path]==null){tool('r','Read '+t.path,'not found');return 'READ '+t.path+': FILE NOT FOUND'}if(t.from||t.to){const ls=F[t.path].split('\n'),a=Math.max(1,t.from||1),b=Math.min(ls.length,t.to||a+120);tool('b','Read '+t.path,'lines '+a+'-'+b+' of '+ls.length);return 'READ '+t.path+' lines '+a+'-'+b+' of '+ls.length+':\n'+ls.slice(a-1,b).map((x,i)=>(a+i)+'| '+x).join('\n').slice(0,14000)}
+tool('b','Read '+t.path,lines(F[t.path])+' lines');return 'READ '+t.path+':\n'+F[t.path].slice(0,14000)+(F[t.path].length>14000?'\n...[truncated]':'')}
+if(t.k==='grep'){const q=(t.body||'').trim();if(!q)return 'GREP: empty pattern';const out=[];let n=0;for(const f of Object.keys(F)){const ls=F[f].split('\n');for(let i=0;i<ls.length&&n<60;i++)if(ls[i].toLowerCase().includes(q.toLowerCase())){out.push(f+':'+(i+1)+': '+ls[i].trim().slice(0,160));n++}}tool('b','Grep "'+q+'"',n+' matches');return n?'GREP '+q+':\n'+out.join('\n')+(n>=60?'\n...[more]':''):'GREP '+q+': no matches'}
 if(t.k==='write'){if(!t.path)return 'WRITE: missing path';const nw=F[t.path]==null;F[t.path]=t.body;save();tool('g',(nw?'Create ':'Write ')+t.path,lines(t.body)+' lines');return 'WROTE '+t.path+' ('+lines(t.body)+' lines)'}
 if(t.k==='edit'){if(F[t.path]==null){tool('r','Edit '+t.path,'not found');return 'EDIT '+t.path+': FILE NOT FOUND'}
 const c=F[t.path].split(t.f).length-1;if(!t.f||c!==1){tool('r','Edit '+t.path,c?'ambiguous ('+c+' matches)':'text not found');return 'EDIT '+t.path+': FAILED, find text matched '+c+' times. Read the file and use exact unique text.'}
@@ -2311,7 +2335,7 @@ return ''}
 async function agent(goal,skill){if(running)return;const my=++runId;setRun(true);snap=JSON.stringify(P().files);renderFiles();
 const msgs=[{role:'system',content:SYS+(planMode?'\n\nPLAN MODE IS ON: do not write, edit or delete anything yet. You may <list/> and <read/>. Then reply with a <plan> and stop.':'')},{role:'user',content:ctx(goal,skill)}];
 let wasPlan=planMode,fin=false;
-try{for(let turn=0;turn<14&&running&&my===runId;turn++){let out;const th=msg('a lc-think','<i>Lexi soch rahi hai…</i>');
+try{for(let turn=0;turn<24&&running&&my===runId;turn++){let out;const th=msg('a lc-think','<i>Lexi soch rahi hai…</i>');
 try{out=await evLLM(msgs,4000)}catch(e){th&&th.remove();msg('a err','⚠ '+esc(e&&e.message||e));break}
 th&&th.remove();if(!running||my!==runId)break;
 const{tools,text}=parse(out);if(text)msg('a',md?md(text):esc(text));
@@ -2328,7 +2352,7 @@ try{obs.push(await exec(t))}catch(e){obs.push('TOOL ERROR: '+(e&&e.message))}}
 if(stop)break;
 if(obs.length)msgs.push({role:'user',content:'TOOL RESULTS:\n'+obs.join('\n---\n')+'\n\nProject files now:\n'+tree()});
 renderFiles()}
-if(!fin&&running&&my===runId)msg('a','Lexi ne 14 turn le liye. "continue" likh kar aage badhayein.')}
+if(!fin&&running&&my===runId)msg('a','Lexi ne 24 turn le liye. "continue" likh kar aage badhayein.')}
 finally{if(my===runId){setRun(false);renderFiles();renderPrev()}}}
 /* ---------- screens ---------- */
 let tab='chat',curFile=null;
@@ -2364,28 +2388,73 @@ function renderFiles(){const p=$('lc-files');if(!p)return;const F=P().files;
 if(curFile!=null&&F[curFile]==null)curFile=null;
 if(curFile!=null){p.innerHTML='<div class="lc-tool"><button data-lc="back">← Files</button><b style="flex:1;align-self:center;font-size:13px">'+esc(curFile)+'</b><button data-lc="dlf">⬇</button><button data-lc="delf">🗑</button></div><div class="lc-ed"><textarea id="lc-edit" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea></div>';const t=$('lc-edit');t.value=F[curFile];t.oninput=()=>{F[curFile]=t.value;save()};return}
 const ks=Object.keys(F).sort();
-p.innerHTML='<div class="lc-tool"><button data-lc="newf">＋ File</button><button data-lc="zip">⬇ ZIP</button><button data-lc="gh">⬆ GitHub</button><button data-lc="delp">🗑 Project</button></div><div class="lc-fl">'+(ks.length?ks.map(k=>'<div class="lc-fr" data-f="'+esc(k)+'"><span>'+(/\.html?$/.test(k)?'🌐':/\.css$/.test(k)?'🎨':/\.js$/.test(k)?'⚙️':/\.md$/.test(k)?'📝':'📄')+'</span><b>'+esc(k)+'</b><small>'+lines(F[k])+' lines</small></div>').join(''):'<div class="lc-empty">Abhi koi file nahi. Chat mein bolo: "ek calculator app banao".</div>')+'</div>'}
+p.innerHTML='<div class="lc-tool"><button data-lc="newf">＋ File</button><button data-lc="zip">⬇ ZIP</button><button data-lc="unzip">⬆ ZIP kholo</button><button data-lc="gh">⬆ GitHub</button><button data-lc="delp">🗑 Project</button></div><div class="lc-fl">'+(ks.length?ks.map(k=>'<div class="lc-fr" data-f="'+esc(k)+'"><span>'+(/\.html?$/.test(k)?'🌐':/\.css$/.test(k)?'🎨':/\.js$/.test(k)?'⚙️':/\.md$/.test(k)?'📝':'📄')+'</span><b>'+esc(k)+'</b><small>'+lines(F[k])+' lines</small></div>').join(''):'<div class="lc-empty">Abhi koi file nahi. Chat mein bolo: "ek calculator app banao".</div>')+'</div>'}
 function renderPrev(){const p=$('lc-prev');if(!p)return;const h=bundle(1);if(h==null){p.innerHTML='<div class="lc-empty">Preview ke liye index.html chahiye. Chat mein koi page banwayein.</div>';return}
 CON=[];renderCon();p.innerHTML='<div class="lc-tool"><button data-lc="reload">↻ Reload</button><button data-lc="newtab">↗ Poori screen</button></div><iframe sandbox="allow-scripts allow-modals allow-forms" title="Preview"></iframe>';p.querySelector('iframe').srcdoc=h}
 function setPlan(){const b=$('lc-planb');if(b)b.classList.toggle('on',planMode)}
 function setTab(t){tab=t;document.querySelectorAll('#lcode .lc-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));['chat','files','prev','conp'].forEach(x=>{const e=$('lc-'+x);if(e)e.hidden=!((x==='conp'?'con':x)===t)});if(t==='files'){curFile=null;renderFiles()}if(t==='prev')renderPrev();if(t==='con')renderCon()}
 function projSel(){const s=$('lc-proj');if(!s)return;s.innerHTML=Object.keys(ST.projects).map(k=>'<option'+(k===ST.cur?' selected':'')+'>'+esc(k)+'</option>').join('')+'<option value="__new">＋ Naya project…</option>'}
-function chips(){const c=$('lc-chips');if(!c)return;c.innerHTML=['plan','init','agents','ralph','compact','autodream','skills','review','debug','ui','team','secure','perf','test','docs'].map(k=>'<button data-chip="'+k+'">/'+k+'</button>').join('')}
+function chips(){const c=$('lc-chips');if(!c)return;c.innerHTML=['github','plan','init','agents','ralph','compact','autodream','skills','review','debug','ui','team','secure','perf','test','docs'].map(k=>'<button data-chip="'+k+'">/'+k+'</button>').join('')}
 function open(){load();let el=$('lcode');if(!el){const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);el=document.createElement('div');el.innerHTML=html();document.body.appendChild(el.firstChild);el=$('lcode');wire()}el.hidden=false;projSel();chips();agDot();setTab('chat');if(!$('lc-msgs').children.length)msg('a','<b>Lexi Code</b> tayyar hai 👩‍💻<br>Mujhe batao kya banana hai — main files likhungi, preview chalaungi, errors theek karungi. Phir ZIP ya GitHub par bhej sakte ho. 🔌 se secure Agent Backend (OpenRouter/Gemini/Groq worker) jod sakte ho.<br><small>'+esc(HELP)+'</small>')}
 function close(){const e=$('lcode');if(e)e.hidden=true;running=false;setRun(false)}
-async function ghPush(){const o=JSON.parse(localStorage.getItem('lc_gh')||'{}');
-const repo=prompt('GitHub repo (owner/repo):',o.repo||'');if(!repo||!/^[\w.-]+\/[\w.-]+$/.test(repo.trim()))return;
-const tok=prompt('GitHub token (sirf is repo ka Contents:Write wala fine-grained token). Ye sirf is phone mein save hoga:',o.tok||'');if(!tok)return;
-const br=prompt('Branch:',o.br||'main')||'main',dir=(prompt('Folder (khali = repo ka root):',o.dir||'')||'').replace(/^\/+|\/+$/g,'');
-try{localStorage.setItem('lc_gh',JSON.stringify({repo:repo.trim(),tok:tok.trim(),br,dir}))}catch(e){}
-const F=P().files,ks=Object.keys(F);if(!ks.length)return toast('Project khali hai');
-const H={Authorization:'Bearer '+tok.trim(),Accept:'application/vnd.github+json','Content-Type':'application/json'};let ok=0;
-for(const k of ks){const path=(dir?dir+'/':'')+k;toast('Upload '+(ok+1)+'/'+ks.length+': '+k);
-const b64=btoa(unescape(encodeURIComponent(F[k])));let sha;try{const r=await fetch('https://api.github.com/repos/'+repo.trim()+'/contents/'+path.split('/').map(encodeURIComponent).join('/')+'?ref='+encodeURIComponent(br),{headers:H});if(r.ok)sha=(await r.json()).sha;else if(r.status===401||r.status===403||r.status===404&&ok===0&&0)throw new Error('Token/repo access ghalat ('+r.status+')')}catch(e){return msg('a err','⚠ GitHub: '+esc(e.message))}
-const r=await fetch('https://api.github.com/repos/'+repo.trim()+'/contents/'+path.split('/').map(encodeURIComponent).join('/'),{method:'PUT',headers:H,body:JSON.stringify({message:'Lexi Code: '+k,content:b64,branch:br,sha})});
-if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}return msg('a err','⚠ '+esc(k)+' upload nahi hui ['+r.status+'] '+esc(m||''))}ok++}
-const own=repo.trim().split('/');msg('a done','✅ '+ok+' file GitHub par chali gayi.<br>Pages link (agar ON hai): https://'+esc(own[0])+'.github.io/'+esc(own[1])+'/'+(dir?esc(dir)+'/':''));setTab('chat')}
+const GH_PROT=[/^\.github\//,/^build\.py$/,/^src\/index\.tpl\.html$/,/^admin-index\.html$/,/^gen_android\.py$/,/^admin-sw\.js$/,/^admin-manifest\.json$/,/(^|\/)wrangler[\w.-]*\.toml$/,/(^|\/)(worker|agent-worker|feed-worker|tts-worker)\.js$/];
+const GH_SEC=/(gsk_[A-Za-z0-9]{20,}|sk-or-v1-[A-Za-z0-9]{20,}|sk-ant-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{32,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AIza[0-9A-Za-z_-]{30,}|xox[baprs]-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)/;
+const GH_TXT=/\.(html?|css|js|mjs|json|md|txt|py|yml|yaml|toml|xml|svg|csv|java|kt|ts|tsx|jsx|sh|gradle|properties)$/i;
+const pbH=t=>{const m=String(t).match(/\/\*@PROTECT:\w+\*\/[\s\S]*?\/\*@\/PROTECT\*\/|<!--@PROTECT:\w+-->[\s\S]*?<!--@\/PROTECT-->/g);return m?m.join('\u0001'):''};
+const hsh=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return s.length+':'+h};
+function ghCfg(){let o={};try{o=JSON.parse(localStorage.getItem('lc_gh')||'{}')||{}}catch(e){}const g=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};return{repo:o.repo||((g('ja_gho')||'ayantariq040-ctrl')+'/'+(g('ja_ghr')||'Lexi')),br:o.br||g('ja_ghb')||'main',dir:o.dir||'',tok:g('ja_key_gh')||o.tok||''}}
+function ghStore(c){try{localStorage.setItem('lc_gh',JSON.stringify({repo:c.repo,br:c.br,dir:c.dir}));const p=c.repo.split('/');localStorage.setItem('ja_gho',p[0]);localStorage.setItem('ja_ghr',p[1]);localStorage.setItem('ja_ghb',c.br);if(c.tok)localStorage.setItem('ja_key_gh',c.tok)}catch(e){}}
+async function ghApi(c,path,opt){opt=opt||{};const r=await fetch('https://api.github.com'+path,{method:opt.method||'GET',headers:Object.assign({Authorization:'Bearer '+c.tok,Accept:opt.raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},opt.body?{'Content-Type':'application/json'}:{}),body:opt.body?JSON.stringify(opt.body):undefined});
+if(r.status===401)throw new Error('Token ghalat ya expire ho gaya (401)');if(r.status===403){let m='';try{m=(await r.json()).message}catch(e){}throw new Error('Allowed nahi (403): '+(m||'token ko is kaam ki permission nahi, ya limit lag gayi'))}
+if(r.status===404&&!opt.soft404)throw new Error('Nahi mila (404): repo ka naam ya branch ghalat, ya token ko is repo ka access nahi');if(opt.raw)return r.ok?await r.text():null;let j={};try{j=await r.json()}catch(e){}if(!r.ok&&!(opt.soft404&&r.status===404))throw new Error((j.message||'Error')+' ['+r.status+']');return r.status===404?null:j}
+const encP=p=>p.split('/').map(encodeURIComponent).join('/');
+function ghPanel(){const c=ghCfg();const old=$('lc-gh');if(old)old.remove();const o=document.createElement('div');o.id='lc-gh';o.style.cssText='position:absolute;inset:0;z-index:6;background:rgba(6,2,14,.96);overflow:auto;padding:16px;display:flex;flex-direction:column;gap:9px';
+const IN='padding:11px 12px;border-radius:12px;border:1px solid #3a2a72;background:#120b28;color:#fff;font-size:15px;width:100%';const BT='padding:10px 12px;border-radius:12px;border:1px solid #3a2a72;background:#17102f;color:#ffc2e4;font-size:13.5px';
+o.innerHTML='<b style="font-size:17px;background:linear-gradient(90deg,#ff9ad5,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent">🐙 GitHub (tumhari repo)</b><small style="color:#b9a9e6">Repo pehle se bhari hai. Sirf <b>token</b> ek baar daalo, wo is phone me hamesha save rehta hai jab tak tum "Token hatao" na dabao. Token sirf us repo ka <b>Contents: Read and write</b> wala banao.</small><label style="font-size:12px;color:#b9a9e6">Repo (owner/naam)</label><input id="gh-r" style="'+IN+'" autocapitalize="off" autocomplete="off"><div style="display:flex;gap:8px"><div style="flex:1"><label style="font-size:12px;color:#b9a9e6">Branch</label><input id="gh-b" style="'+IN+'" autocapitalize="off"></div><div style="flex:1"><label style="font-size:12px;color:#b9a9e6">Folder (khali = root)</label><input id="gh-d" style="'+IN+'" autocapitalize="off"></div></div><label style="font-size:12px;color:#b9a9e6">GitHub token</label><input id="gh-t" type="password" style="'+IN+'" autocomplete="off"><div id="gh-s" style="min-height:34px;font-size:13px;color:#c9b8ff"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-g="check" style="'+BT+';background:linear-gradient(90deg,#ff9ad5,#a78bfa);color:#1a0b3a;border:0;font-weight:700">💾 Save + Check</button><button data-g="pull" style="'+BT+'">📥 Files kholo</button><button data-g="push" style="'+BT+'">⬆ Push</button><button data-g="notok" style="'+BT+'">Token hatao</button><button data-g="x" style="'+BT+'">✕</button></div><div id="gh-l"></div>';
+$('lcode').appendChild(o);const R=o.querySelector('#gh-r'),B=o.querySelector('#gh-b'),D=o.querySelector('#gh-d'),T=o.querySelector('#gh-t'),S=o.querySelector('#gh-s'),Lw=o.querySelector('#gh-l');
+R.value=c.repo;B.value=c.br;D.value=c.dir;T.value=c.tok;T.placeholder='github_pat_… (fine-grained)';
+const say=h=>{S.innerHTML=h};
+function read(){const repo=R.value.trim().replace(/^https?:\/\/github\.com\//i,'').replace(/\.git$/,'').replace(/\/+$/,''),br=B.value.trim()||'main',dir=D.value.trim().replace(/^\/+|\/+$/g,''),tok=T.value.trim();if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){say('⚠ Repo aise likho: owner/naam (jaise ayantariq040-ctrl/Lexi)');return null}if(!tok){say('⚠ Pehle GitHub token daalo (neeche tareeka likha hai)');return null}R.value=repo;const cf={repo,br,dir,tok};ghStore(cf);return cf}
+async function check(){const cf=read();if(!cf)return null;say('Check kar rahi hoon…');try{const j=await ghApi(cf,'/repos/'+cf.repo);const pu=j.permissions&&j.permissions.push;say('✅ Token chal gaya. Repo <b>'+esc(j.full_name)+'</b> ('+(j.private?'private':'<b>public</b>: secrets mat daalna')+'). '+(pu===true?'✍ Likhne ki ijazat hai.':pu===false?'⚠ Sirf parhne ki ijazat dikh rahi hai: token me "Contents: Read and write" chahiye.':'Likhne ki ijazat push par pata chalegi.')+' Token hamesha ke liye save hai.');return cf}catch(e){say('⚠ '+esc(e.message)+'<br><small>(Jo likha hai wo save hai, theek karke dobara dabao.)</small>');return null}}
+o.addEventListener('click',async e=>{const b=e.target.closest('[data-g]');if(!b)return;const a=b.dataset.g;
+if(a==='x'){o.remove();return}
+if(a==='notok'){try{localStorage.removeItem('ja_key_gh')}catch(er){}T.value='';say('Token hata diya gaya.');return}
+if(a==='check'){await check();return}
+if(a==='pull'){const cf=await check();if(cf)pull(cf);return}
+if(a==='push'){const cf=await check();if(cf)push(cf);return}
+if(a==='imp')return doImport();
+if(a==='sel'){Lw.querySelectorAll('input[type=checkbox]').forEach(x=>{x.checked=b.dataset.m==='small'?(+x.dataset.sz<60000):false});return}
+if(a==='doPush')return doPush()});
+let ghc=null,tree=[];
+async function pull(cf){ghc=cf;Lw.innerHTML='<div style="color:#b9a9e6">Files ki list la rahi hoon…</div>';try{const j=await ghApi(cf,'/repos/'+cf.repo+'/git/trees/'+encodeURIComponent(cf.br)+'?recursive=1');tree=(j.tree||[]).filter(x=>x.type==='blob'&&GH_TXT.test(x.path)&&x.size<=1000000);
+Lw.innerHTML='<div style="color:#b9a9e6;font-size:13px;margin:6px 0">'+tree.length+' text files mili'+(j.truncated?' (repo bohat bari hai, list adhoori)':'')+'. Jo kholni hain unhe chuno. Bari files (jaise admin-index.html ~500KB) phone par bhaari hoti hain.</div><div style="display:flex;gap:8px;margin-bottom:6px"><button data-g="sel" data-m="small" style="'+BT+'">Chhoti files chuno</button><button data-g="sel" data-m="none" style="'+BT+'">Sab hatao</button><button data-g="imp" style="'+BT+';background:linear-gradient(90deg,#ff9ad5,#a78bfa);color:#1a0b3a;border:0;font-weight:700">📥 Import</button></div>'+tree.map(x=>'<label style="display:flex;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px solid #20163f;font-size:13.5px"><input type="checkbox" data-p="'+esc(x.path)+'" data-sz="'+x.size+'"><span style="flex:1;word-break:break-all">'+esc(x.path)+'</span><small style="color:#9d8bd6">'+Math.max(1,Math.round(x.size/1024))+' KB</small></label>').join('')}catch(er){Lw.innerHTML='<div style="color:#ffb0c0">⚠ '+esc(er.message)+'</div>'}}
+async function doImport(){const pick=[...Lw.querySelectorAll('input[type=checkbox]:checked')].map(x=>x.dataset.p);if(!pick.length){say('Koi file chuni nahi');return}if(pick.length>40){say('Ek baar me 40 files tak chuno');return}
+const name=('gh-'+ghc.repo.split('/')[1]).replace(/[^\w.-]/g,'-');if(!ST.projects[name])ST.projects[name]={files:{},t:Date.now(),todos:''};const pr=ST.projects[name];pr.gh=pr.gh||{repo:ghc.repo,br:ghc.br,sha:{},h:{}};pr.gh.repo=ghc.repo;pr.gh.br=ghc.br;let n=0;
+for(const p of pick){say('Import '+(n+1)+'/'+pick.length+': '+esc(p));try{const t=await ghApi(ghc,'/repos/'+ghc.repo+'/contents/'+encP(p)+'?ref='+encodeURIComponent(ghc.br),{raw:1});if(t===null)throw new Error('file nahi mili');const x=tree.find(q=>q.path===p);const k=ghc.dir&&p.startsWith(ghc.dir+'/')?p.slice(ghc.dir.length+1):p;pr.files[k]=t;pr.gh.sha[k]=x&&x.sha;pr.gh.h[k]=hsh(t);pr.gh.pb=pr.gh.pb||{};pr.gh.pb[k]=hsh(pbH(t));n++}catch(er){say('⚠ '+esc(p)+': '+esc(er.message));return}}
+ST.cur=name;save();projSel();renderFiles();o.remove();msg('a done','📥 <b>'+n+' file</b> project <b>'+esc(name)+'</b> me aa gayi. Ab mujhe batao kya badalna hai (jaise "index.html ka title badlo"). Phir ⬆ GitHub → Push se wapas bhej do. Push se pehle tumhe poori list dikhegi.');setTab('files')}
+async function push(cf){ghc=cf;const pr=P(),F=pr.files,G=pr.gh&&pr.gh.repo===cf.repo&&pr.gh.br===cf.br?pr.gh:null;const ks=Object.keys(F);if(!ks.length){say('Project khali hai');return}
+Lw.innerHTML='<div style="color:#b9a9e6">Badlaav dekh rahi hoon…</div>';const ch=[];
+for(const k of ks){const path=(cf.dir?cf.dir+'/':'')+k;const known=G&&G.sha[k];if(known&&G.h[k]===hsh(F[k]))continue;let sha=known||null,kind=known?'mod':'new';if(!known){try{const j=await ghApi(cf,'/repos/'+cf.repo+'/contents/'+encP(path)+'?ref='+encodeURIComponent(cf.br),{soft404:1});if(j&&j.sha){sha=j.sha;kind='over'}}catch(er){Lw.innerHTML='<div style="color:#ffb0c0">⚠ '+esc(er.message)+'</div>';return}}
+ch.push({k,path,sha,kind,prot:GH_PROT.some(r=>r.test(path))||/@PROTECT:/.test(F[k]),sec:GH_SEC.test(F[k]),pb:!!(G&&G.pb&&G.pb[k]!=null&&G.pb[k]!==hsh(pbH(F[k])))})}
+if(G)for(const k of Object.keys(G.sha)){if(F[k]==null&&G.sha[k]){const path=(cf.dir?cf.dir+'/':'')+k;ch.push({k,path,sha:G.sha[k],kind:'del',prot:true,sec:false,pb:false})}}
+if(!ch.length){Lw.innerHTML='<div style="color:#b9a9e6">Koi badlaav nahi: sab files GitHub jaisi hi hain.</div>';return}
+if(ch.length>60){Lw.innerHTML='<div style="color:#ffb0c0">⚠ '+ch.length+' files badli hain. Ek baar me 60 se zyada push nahi karti. Pehle chhota project banao.</div>';return}
+const anyP=ch.some(x=>x.prot),anyS=ch.some(x=>x.sec);ghc._ch=ch;
+Lw.innerHTML='<div style="color:#b9a9e6;font-size:13px;margin:6px 0"><b>'+ch.length+' file</b> push hongi, <b>'+esc(cf.repo)+'</b> ('+esc(cf.br)+'):</div>'+ch.map(x=>'<div style="padding:6px 8px;margin:4px 0;border-radius:10px;background:#120b28;border:1px solid '+(x.sec?'#a8324a':x.prot?'#8a6a20':'#2c1f5c')+';font-size:13.5px;word-break:break-all">'+(x.kind==='new'?'➕ nayi':x.kind==='over'?'⚠ GitHub par pehle se hai, ye usay <b>badal degi</b>':x.kind==='del'?'🗑 <b>GitHub se hategi</b>':'✏️ badli')+' · '+esc(x.path)+(x.prot?' 🔒 <small>live app/APK/worker ki file</small>':'')+(x.sec?' ⛔ <b>isme secret key jaisa text hai: push nahi hogi</b>':'')+'</div>').join('')
++(anyS?'<div style="color:#ffb0c0;font-size:13px;margin:6px 0">⛔ Repo public hai, secret keys wali file push nahi ho sakti. Key hata kar dobara try karo.</div>':'<label style="display:block;font-size:12px;color:#b9a9e6;margin-top:6px">Commit message</label><input id="gh-m" style="'+IN+'" value="Lexi Code: '+esc(ch.map(x=>x.k).slice(0,3).join(', '))+'">'+(anyP?'<label style="display:flex;gap:8px;align-items:center;margin:8px 0;font-size:13px;color:#ffd58a"><input type="checkbox" id="gh-p"> Haan, mujhe pata hai: 🔒 wali files live Lexi app / APK / worker badal sakti hain. Galat edit se app atak sakti hai.</label>':'')+'<button data-g="doPush" style="'+BT+';background:linear-gradient(90deg,#ff9ad5,#a78bfa);color:#1a0b3a;border:0;font-weight:700;margin-top:6px">⬆ Push karo</button>')}
+async function doPush(){const cf=ghc,ch=cf&&cf._ch;if(!ch)return;if(ch.some(x=>x.sec)){say('⛔ Secret wali file hai');return}if(ch.some(x=>x.pb)){say('⛔ '+esc(ch.filter(x=>x.pb).map(x=>x.path).join(', '))+' mein @PROTECT safety block badla hai. Wo block wapas pehle jaisa karo, tab push hoga.');return}if(ch.some(x=>x.prot)&&!($('gh-p')&&$('gh-p').checked)){say('⚠ 🔒 wali file ke liye upar wala tick lagao');return}
+const msgT=(($('gh-m')&&$('gh-m').value)||'Lexi Code update').slice(0,200),pr=P(),F=pr.files;pr.gh=pr.gh||{repo:cf.repo,br:cf.br,sha:{},h:{}};pr.gh.repo=cf.repo;pr.gh.br=cf.br;let ok=0;
+try{say('Ek hi commit bana rahi hoon ('+ch.length+' file)…');const br=encP(cf.br),R='/repos/'+cf.repo;const rf=await ghApi(cf,R+'/git/ref/heads/'+br);const head=rf.object.sha;const cm=await ghApi(cf,R+'/git/commits/'+head);const ents=[],nsha={};let i=0;
+for(const x of ch){i++;if(x.kind==='del'){ents.push({path:x.path,mode:'100644',type:'blob',sha:null});continue}say('Blob '+i+'/'+ch.length+': '+esc(x.path));const b=await ghApi(cf,R+'/git/blobs',{method:'POST',body:{content:btoa(unescape(encodeURIComponent(F[x.k]))),encoding:'base64'}});nsha[x.k]=b.sha;ents.push({path:x.path,mode:'100644',type:'blob',sha:b.sha})}
+const tr=await ghApi(cf,R+'/git/trees',{method:'POST',body:{base_tree:cm.tree.sha,tree:ents}});const nc=await ghApi(cf,R+'/git/commits',{method:'POST',body:{message:msgT,tree:tr.sha,parents:[head]}});await ghApi(cf,R+'/git/refs/heads/'+br,{method:'PATCH',body:{sha:nc.sha}});
+for(const x of ch){if(x.kind==='del'){delete pr.gh.sha[x.k];delete pr.gh.h[x.k];if(pr.gh.pb)delete pr.gh.pb[x.k]}else{pr.gh.sha[x.k]=nsha[x.k];pr.gh.h[x.k]=hsh(F[x.k]);pr.gh.pb=pr.gh.pb||{};pr.gh.pb[x.k]=hsh(pbH(F[x.k]))}}
+save();o.remove();msg('a done','✅ <b>'+ch.length+' file</b> ek hi commit mein GitHub par chali gayi ('+esc(cf.repo)+', '+esc(cf.br)+').<br>'+(ch.some(x=>/^src\//.test(x.path))?'src/ badla hai: GitHub Action 1 minute mein admin-index.html khud bana degi, phir Pages update hoga (Actions tab mein dekh sakte ho).':'GitHub Pages 1-2 minute me update hota hai.')+' Masla aaye to GitHub mein us commit ko Revert kar do.');return}catch(er){if(ch.some(x=>x.kind==='del')){save();say('⚠ Commit nahi bana: '+esc(er.message)+'<br>Delete wali files ke saath purana tareeqa nahi chalta.');return}say('Ek commit nahi bana ('+esc(er.message)+'), ek ek file bhej rahi hoon…')}
+for(const x of ch){say('Push '+(ok+1)+'/'+ch.length+': '+esc(x.path));try{const j=await ghApi(cf,'/repos/'+cf.repo+'/contents/'+encP(x.path),{method:'PUT',body:{message:msgT,content:btoa(unescape(encodeURIComponent(F[x.k]))),branch:cf.br,sha:x.sha||undefined}});pr.gh.sha[x.k]=j.content&&j.content.sha;pr.gh.h[x.k]=hsh(F[x.k]);ok++}catch(er){save();say('⚠ '+esc(x.path)+' push nahi hui: '+esc(er.message)+(/409|422/.test(er.message)?'<br>Shayad GitHub par file doosri jagah se badal gayi. 📥 Files kholo se dobara import karo.':'')+'<br>'+ok+' file pehle ja chuki hain.');return}}
+save();o.remove();msg('a done','✅ <b>'+ok+' file</b> GitHub par chali gayi ('+esc(cf.repo)+', '+esc(cf.br)+').<br>GitHub Pages 1-2 minute me update hota hai. Agar 🔒 file thi aur app me masla aaye to GitHub me us commit ko Revert kar do.')}
+}
+
 function slash(t){const m=/^\/(\w+)\s*([\s\S]*)$/.exec(t);if(!m)return false;const c=m[1].toLowerCase(),rest=m[2].trim();
+if(c==='github'||c==='gh'){ghPanel();return true}
 if(c==='clear'){$('lc-msgs').innerHTML='';return true}
 if(c==='undo'){undo();return true}
 if(c==='help'){msg('a',esc(HELP));return true}
@@ -2421,15 +2490,19 @@ const th=msg('a lc-think','<i>Lexi "khwab" me yaaddasht saaf kar rahi hai…</i>
 try{const o=await evLLM([{role:'system',content:'You are cleaning a project memory file (LEXI.md). Merge duplicates, remove outdated or contradicting notes, keep decisions, conventions, file overview and next steps. Keep it under 45 lines, markdown, concise. Output ONLY the cleaned file.'},{role:'user',content:F[MEM].slice(0,7000)}],1500);
 snap=JSON.stringify(F);F[MEM]=String(o).trim();save();th&&th.remove();renderFiles();msg('a','🌙 <b>Autodream</b> poora: LEXI.md saaf aur chhoti ho gayi ('+F[MEM].split('\n').length+' lines). /undo se pehli wali wapas.')}catch(e){th&&th.remove();msg('a','⚠ '+esc(e&&e.message||e))}}
 function agDot(){const b=$('lc-agb');if(b)b.classList.toggle('on',!!(lcAgentCfg().url&&lcAgentCfg().token))}
-function agentCfg(){const c=lcAgentCfg();const o=document.createElement('div');o.style.cssText='position:absolute;inset:0;z-index:5;background:rgba(6,2,14,.94);display:flex;flex-direction:column;justify-content:center;gap:10px;padding:20px';
-o.innerHTML='<b style="font-size:17px;background:linear-gradient(90deg,#ff9ad5,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent">🔌 Agent Backend</b><small style="color:#b9a9e6">Apni Cloudflare worker (lexi-admin-agent) ka URL aur ADMIN_TOKEN. Keys worker me rehti hain, is app me nahi. Token sirf is phone me save hota hai.</small><input id="ag-u" class="lc-ai" placeholder="https://lexi-admin-agent.xxx.workers.dev" autocomplete="off" style="padding:12px;border-radius:12px;border:1px solid #3a2a72;background:#120b28;color:#fff;font-size:15px"><input id="ag-t" type="password" placeholder="ADMIN_TOKEN" autocomplete="off" style="padding:12px;border-radius:12px;border:1px solid #3a2a72;background:#120b28;color:#fff;font-size:15px"><div id="ag-s" style="min-height:38px;font-size:13px;color:#c9b8ff"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-x="save" style="flex:1;padding:11px;border-radius:12px;border:0;background:linear-gradient(90deg,#ff9ad5,#a78bfa);color:#1a0b3a;font-weight:700">Save + Test</button><button data-x="off" style="padding:11px;border-radius:12px;border:1px solid #3a2a72;background:#17102f;color:#ffc2e4">Disconnect</button><button data-x="close" style="padding:11px;border-radius:12px;border:1px solid #3a2a72;background:#17102f;color:#ffc2e4">✕</button></div>';
-$('lcode').appendChild(o);const U=o.querySelector('#ag-u'),T=o.querySelector('#ag-t'),S=o.querySelector('#ag-s');U.value=c.url||'';T.value=c.token||'';
+function agentCfg(){const c=lcAgentCfg();const o=document.createElement('div');o.style.cssText='position:absolute;inset:0;z-index:5;background:rgba(6,2,14,.94);display:flex;flex-direction:column;justify-content:center;gap:10px;padding:20px;overflow:auto';
+const IN='padding:12px;border-radius:12px;border:1px solid #3a2a72;background:#120b28;color:#fff;font-size:15px';
+o.innerHTML='<b style="font-size:17px;background:linear-gradient(90deg,#ff9ad5,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent">🔌 Agent Backend</b><small style="color:#b9a9e6">Cloudflare worker ka address (jaise <code>naam.tumhara.workers.dev</code>) aur ADMIN_TOKEN. <b>https:// khud lag jata hai.</b> Save dabate hi ye <b>hamesha ke liye</b> is phone me save ho jata hai, jab tak tum Disconnect na dabao. Keys worker me rehti hain, is app me nahi.</small><input id="ag-u" placeholder="agent-workerjs.ayantariq040.workers.dev" autocomplete="off" autocapitalize="off" style="'+IN+'"><input id="ag-t" type="password" placeholder="ADMIN_TOKEN" autocomplete="off" style="'+IN+'"><div id="ag-s" style="min-height:44px;font-size:13px;color:#c9b8ff"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-x="save" style="flex:1;padding:11px;border-radius:12px;border:0;background:linear-gradient(90deg,#ff9ad5,#a78bfa);color:#1a0b3a;font-weight:700">Save + Test</button><button data-x="off" style="padding:11px;border-radius:12px;border:1px solid #3a2a72;background:#17102f;color:#ffc2e4">Disconnect</button><button data-x="close" style="padding:11px;border-radius:12px;border:1px solid #3a2a72;background:#17102f;color:#ffc2e4">✕</button></div>';
+$('lcode').appendChild(o);const U=o.querySelector('#ag-u'),T=o.querySelector('#ag-t'),S=o.querySelector('#ag-s');U.value=c.url||'https://agent-workerjs.ayantariq040.workers.dev';T.value=c.token||'';
+if(c.url&&c.token)S.textContent='✅ Pehle se save hai. Badalna ho to naya daal kar Save dabao.';
 o.addEventListener('click',async e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;if(x==='close'){o.remove();return}
 if(x==='off'){try{localStorage.removeItem('lc_agent_backend')}catch(er){}agDot();o.remove();msg('a','Agent Backend disconnect ho gaya. Ab current provider settings use hongi.');return}
-const url=U.value.trim().replace(/\/+$/,''),tok=T.value.trim();if(!/^https:\/\//i.test(url)){S.textContent='⚠ URL https:// se shuru honi chahiye';return}if(!tok){S.textContent='⚠ ADMIN_TOKEN daalo';return}
-S.textContent='Check kar rahi hoon…';try{const h=await(await fetch(url+'/health')).json();if(!h||!h.ok)throw new Error('Ye lexi-admin-agent worker nahi lagta');
+const url=lcNormUrl(U.value),tok=T.value.trim();if(!url){S.textContent='⚠ Address sahi nahi lag raha. Cloudflare wala address likho (jaise naam.tumhara.workers.dev).';return}if(!tok){S.textContent='⚠ ADMIN_TOKEN daalo';return}
+U.value=url;try{localStorage.setItem('lc_agent_backend',JSON.stringify({url,token:tok}))}catch(er){S.textContent='⚠ Phone me save nahi ho saka (storage band?)';return}agDot();
+S.textContent='💾 Save ho gaya (hamesha rahega). Ab test kar rahi hoon…';
+try{const h=await(await fetch(url+'/health')).json();if(!h||!h.ok)throw new Error('Ye lexi-admin-agent worker nahi lagta (health jawab nahi diya)');
 const r=await fetch(url+'/agent/chat',{method:'POST',headers:{'Content-Type':'application/json','X-Lexi-Admin':tok},body:JSON.stringify({messages:[{role:'user',content:'Reply with the single word: ok'}],max_tokens:256})});const j=await r.json().catch(()=>({}));if(r.status===401)throw new Error('Token ghalat hai (ADMIN_TOKEN match nahi hua)');if(!r.ok)throw new Error((j.error||'Error '+r.status)+(j.details?' — '+j.details:''));
-localStorage.setItem('lc_agent_backend',JSON.stringify({url,token:tok}));agDot();S.innerHTML='✅ Jud gaya. Jawab dene wala: <b>'+esc(j.provider||'?')+'</b>'+(j.fallback?' (fallback, primary fail: '+esc(String(j.primary_error||'').slice(0,80))+')':'')+'. Providers: OpenRouter '+(h.providers&&h.providers.openrouter?'✓':'✗')+', Gemini '+(h.providers&&h.providers.geminiFallback?'✓':'✗')+', Groq '+(h.providers&&h.providers.groqFallback?'✓':'✗')}catch(er){S.textContent='⚠ '+(er&&er.message||er)}})}
+S.innerHTML='✅ Jud gaya aur save hai. Jawab dene wala: <b>'+esc(j.provider||'?')+'</b>'+(j.fallback?' (fallback, primary fail: '+esc(String(j.primary_error||'').slice(0,80))+')':'')+'. Providers: OpenRouter '+(h.providers&&h.providers.openrouter?'✓':'✗')+', Gemini '+(h.providers&&h.providers.geminiFallback?'✓':'✗')+', Groq '+(h.providers&&h.providers.groqFallback?'✓':'✗')+(h.web?' · Lexi Browser ✓':' · (purana worker: Lexi Browser ke liye naya agent-worker.js deploy karo)')}catch(er){S.innerHTML='⚠ Test fail: '+esc(er&&er.message||er)+'<br><small>Address aur token save hain. Theek karke dobara Save + Test dabao.</small>'}})}
 function undo(){if(snap==null)return toast('Undo ke liye kuch nahi');P().files=JSON.parse(snap);snap=null;save();renderFiles();msg('a','↩ Pichla run undo kar diya.')}
 function go(text,skill){msg('u',esc(text));agent(text,skill)}
 function send(){const i=$('lc-in');const t=i.value.trim();if(running){if(waiter){/* reply while waiting handled below */}else{running=false;runId++;setRun(false);msg('a','■ Roka gaya.');return}}
@@ -2453,8 +2526,9 @@ if(a==='back'){curFile=null;return renderFiles()}
 if(a==='newf'){const n=(prompt('Nayi file ka naam (jaise style.css):')||'').trim().replace(/^\/+/,'').replace(/\.\.+/g,'');if(n&&!P().files[n]){P().files[n]='';save();curFile=n;renderFiles()}return}
 if(a==='delf'){if(confirm('Ye file delete karein?')){delete P().files[curFile];curFile=null;save();renderFiles()}return}
 if(a==='dlf')return dl(new Blob([P().files[curFile]],{type:'text/plain'}),curFile.split('/').pop());
+if(a==='unzip')return pickZip();
 if(a==='zip'){if(!Object.keys(P().files).length)return toast('Project khali hai');return dl(zip(P().files),ST.cur+'.zip')}
-if(a==='gh')return ghPush();
+if(a==='gh')return ghPanel();
 if(a==='delp'){if(confirm('Pura project "'+ST.cur+'" delete karein?')){delete ST.projects[ST.cur];ST.cur=Object.keys(ST.projects)[0]||'my-first-app';load();save();projSel();renderFiles();$('lc-msgs').innerHTML=''}return}
 if(a==='reload')return renderPrev();
 if(a==='newtab'){const h=bundle(0);if(h)window.open(URL.createObjectURL(new Blob([h],{type:'text/html'})),'_blank');return}
@@ -2723,6 +2797,12 @@ else cur=null},true);
 function ready(){if($('p')&&document.querySelector('.box2 .bar')){watch();return true}return false}
 if(!ready()){let n=0;const iv=setInterval(()=>{if(ready()||++n>40)clearInterval(iv)},250)}
 })()}catch(e){try{console.error('v27 cmds',e)}catch(x){}}
+
+/* ===== LEXI v31: settings hamesha yaad rakho + GitHub defaults ===== */
+try{(function(){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+const r=document.getElementById('rem');if(r){r.checked=true;const lb=r.closest('label');if(lb)lb.style.display='none'}
+try{[['ja_gho','ayantariq040-ctrl','gho'],['ja_ghr','Lexi','ghr']].forEach(a=>{if(!localStorage.getItem(a[0]))localStorage.setItem(a[0],a[1]);const e=document.getElementById(a[2]);if(e&&!e.value)e.value=localStorage.getItem(a[0])})}catch(e){}
+})()}catch(e){}
 
 applyChatUI();openLive();setTimeout(()=>{try{if(LV.wl)LV.wl.release()}catch(e){}LV.wl=null},400);/*@PROTECT:ok*/window.__LEXI_OK=1;/*@/PROTECT*/
 
