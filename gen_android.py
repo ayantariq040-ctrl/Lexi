@@ -6,7 +6,7 @@ OUT = 'lexi-android'
 PKG = 'pk.lexi.app'
 # Phone-control (Accessibility) ON/OFF. Play Protect agar app block kare to False kar dein.
 ENABLE_A11Y = False
-ASSET_FILES = ['admin-index.html', 'admin-manifest.json', 'avatar.jpg', 'admin-icon-192.png', 'admin-icon-512.png']
+ASSET_FILES = ['admin-index.html', 'admin-manifest.json', 'admin-icon-192.png', 'admin-icon-512.png']
 
 def w(path, text, mode='w'):
     full = os.path.join(OUT, path)

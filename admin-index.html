@@ -436,6 +436,26 @@ h1,.sys{letter-spacing:.04em}
 .v9f small{color:var(--mu);font-size:12px;line-height:1.5}
 #lvatt{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--hudb);background:var(--p2);color:var(--tx);font-size:18px}#lvatt.on{box-shadow:0 0 0 2px var(--ac,#e879f9)}
 #off{max-width:92vw;text-align:center;line-height:1.4}
+/* ===== LEXI v34: LIQUID GLASS UI (frosted glass buttons/cards/fields, neon gradient edges) ===== */
+.btn,.sc,.chip,.pop button,.lc-chips button{
+ background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(var(--acrgb),.14));
+ border:1px solid rgba(255,255,255,.22);border-radius:999px;
+ box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 6px 18px rgba(0,0,0,.28);
+ transition:transform .15s ease
+}
+.btn:active,.sc:active{transform:scale(.97)}
+.btn.pri{background:var(--grad);border:0;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 6px 20px rgba(var(--acrgb),.45)}
+.chip{border-radius:999px;background:linear-gradient(145deg,rgba(255,255,255,.08),rgba(var(--acrgb),.12));
+ border:1px solid rgba(255,255,255,.18)}
+.search,.fld{border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(var(--acrgb),.07));
+ border:1px solid rgba(255,255,255,.18)}
+.card,.hud-card{border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(var(--acrgb),.08) 60%,rgba(0,0,0,.08));
+ border:1px solid rgba(255,255,255,.16);box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 10px 30px rgba(0,0,0,.3)}
+.pop{border-radius:22px;background:linear-gradient(165deg,rgba(255,255,255,.1),rgba(var(--acrgb),.08));
+ border:1px solid rgba(255,255,255,.2)}
+.lv-avatar{border-radius:28px;overflow:hidden;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 14px 40px rgba(0,0,0,.4)}
+@media (prefers-reduced-motion:reduce){.btn,.sc{transition:none}}
+
 </style>
 <script src="https://js.puter.com/v2/"></script>
 </head>
@@ -960,60 +980,18 @@ const TORSO=()=>P2('M.52 .50C.58 .52 .66 .58 .70 .68C.73 .76 .76 .88 .77 1.01L.0
 const HAIRBACK=()=>P2('M.42 .06C.28 .05 .17 .15 .13 .38C.09 .6 .07 .85 .02 1.01L.36 1.01C.31 .86 .31 .68 .34 .52L.40 .50Z');
 /* glitter */
 const GL=[],HG=[],BK=[];
+const DOTS=[],THREADS=[];
 function build(){
  if(L.ok)return;L.ok=1;const H=BH();
  /* background */
  L.bg=mk();let b=L.bg.getContext('2d');b.setTransform(SC,0,0,SC,0,0);
- let gr=b.createLinearGradient(0,0,ASP,1);gr.addColorStop(0,hsl(H,40,60));gr.addColorStop(1,hsl(H+18,42,44));b.fillStyle=gr;b.fillRect(0,0,ASP,1);
- gr=b.createRadialGradient(.5,.24,.02,.5,.28,.62);gr.addColorStop(0,hsl(H+14,80,80,.55));gr.addColorStop(1,hsl(H,60,50,0));b.fillStyle=gr;b.fillRect(0,0,ASP,1);
- gr=b.createRadialGradient(.38,.88,.02,.38,.88,.5);gr.addColorStop(0,hsl(330,90,72,.55));gr.addColorStop(1,hsl(330,90,60,0));b.fillStyle=gr;b.fillRect(0,0,ASP,1);
- gr=b.createRadialGradient(ASP/2,.5,.3,ASP/2,.5,.85);gr.addColorStop(0,'rgba(10,8,30,0)');gr.addColorStop(1,'rgba(10,8,30,.42)');b.fillStyle=gr;b.fillRect(0,0,ASP,1);
- /* body: hair back + torso */
- L.body=mk();b=L.body.getContext('2d');zt(b,1);
- gr=b.createLinearGradient(.2,.1,.2,1);gr.addColorStop(0,hsl(300,70,94,.92));gr.addColorStop(.5,hsl(318,70,86,.88));gr.addColorStop(1,hsl(335,80,76,.9));
- b.shadowColor=hsl(335,100,70,.8);b.shadowBlur=.05*SC;b.fillStyle=gr;b.fill(HAIRBACK());b.shadowBlur=0;
- gr=b.createLinearGradient(.08,.95,.78,.52);gr.addColorStop(0,hsl(332,86,70));gr.addColorStop(.45,hsl(292,68,76));gr.addColorStop(1,hsl(208,86,78));
- b.shadowColor=hsl(300,100,80,.55);b.shadowBlur=.05*SC;b.fillStyle=gr;b.globalAlpha=.92;b.fill(TORSO());b.globalAlpha=1;b.shadowBlur=0;
- gr=b.createRadialGradient(.42,.78,.02,.42,.78,.38);gr.addColorStop(0,hsl(320,100,90,.5));gr.addColorStop(1,hsl(320,100,80,0));b.save();b.clip(TORSO());b.fillStyle=gr;b.fillRect(0,.4,ASP,.62);b.restore();
- /* baked micro glitter (static, free per frame) */
- {const tp0=TORSO(),GH0=GHU(),n=Math.round(9000*Q);b.save();b.clip(tp0);for(let i=0;i<n;i++){const x=.04+rnd()*.74,y=.47+rnd()*.54;if(rnd()>.5+.5*smoothstep(.5,.8,y))continue;const hu=GH0[(rnd()*GH0.length)|0],r=.0007+rnd()*rnd()*.0022;b.fillStyle=hsl(hu,100,62+rnd()*30,.45+rnd()*.5);b.fillRect(x,y,r*1.6,r*1.6)}b.restore();
-  const hp=HAIRBACK();b.save();b.clip(hp);for(let i=0;i<Math.round(1800*Q);i++){const x=.02+rnd()*.34,y=.06+rnd()*.95,r=.0006+rnd()*.0016;b.fillStyle=hsl(GH0[(rnd()*GH0.length)|0],100,80+rnd()*18,.25+rnd()*.5);b.fillRect(x,y,r*1.5,r*1.5)}b.restore()}
- /* head */
- L.head=mk();b=L.head.getContext('2d');zt(b,1);
- const hd=HEAD();gr=b.createLinearGradient(.3,.08,.62,.42);gr.addColorStop(0,hsl(285,70,92));gr.addColorStop(.55,hsl(300,60,94));gr.addColorStop(1,hsl(338,70,92));
- b.shadowColor=hsl(190,100,80,.6);b.shadowBlur=.012*SC;b.fillStyle=gr;b.fill(hd);b.shadowBlur=0;
- b.save();b.clip(hd);
- gr=b.createRadialGradient(.36,.3,.02,.36,.3,.26);gr.addColorStop(0,hsl(250,45,78,.3));gr.addColorStop(1,hsl(250,45,78,0));b.fillStyle=gr;b.fillRect(0,0,ASP,.6);
- gr=b.createRadialGradient(.57,.25,.01,.57,.25,.07);gr.addColorStop(0,hsl(340,100,80,.28));gr.addColorStop(1,hsl(340,100,80,0));b.fillStyle=gr;b.fillRect(.4,.12,.3,.3);
- gr=b.createLinearGradient(.5,.34,.5,.5);gr.addColorStop(0,hsl(260,45,70,0));gr.addColorStop(1,hsl(260,45,66,.3));b.fillStyle=gr;b.fillRect(.3,.34,.4,.2);
- b.restore();
- /* hair over skull */
- gr=b.createLinearGradient(.3,.07,.5,.5);gr.addColorStop(0,hsl(300,60,96));gr.addColorStop(1,hsl(320,70,86));b.shadowColor=hsl(190,100,85,.7);b.shadowBlur=.01*SC;b.fillStyle=gr;b.fill(HAIRCAP());b.shadowBlur=0;
- b.strokeStyle=hsl(320,40,100,.55);b.lineWidth=.0016;b.lineCap='round';for(let i=0;i<46*Q+10;i++){const x0=.3+rnd()*.26,y0=.08+rnd()*.06;b.beginPath();b.moveTo(x0,y0);b.bezierCurveTo(x0-.08-rnd()*.05,y0+.1,x0-.12-rnd()*.06,y0+.22,x0-.1-rnd()*.08,y0+.38+rnd()*.06);b.globalAlpha=.25+rnd()*.35;b.stroke()}b.globalAlpha=1;
- /* ear */
- b.fillStyle=gr=b.createLinearGradient(.32,.2,.38,.3);gr.addColorStop(0,hsl(330,60,93));gr.addColorStop(1,hsl(335,70,86));b.beginPath();b.moveTo(.375,.19);b.bezierCurveTo(.33,.185,.315,.25,.345,.285);b.bezierCurveTo(.365,.30,.385,.285,.39,.255);b.bezierCurveTo(.395,.225,.39,.2,.375,.19);b.fill();
- b.strokeStyle=hsl(335,55,74,.7);b.lineWidth=.003;b.beginPath();b.moveTo(.368,.205);b.bezierCurveTo(.345,.205,.335,.245,.352,.268);b.stroke();
- /* face features */
- b.lineCap='round';b.strokeStyle=hsl(330,40,55,.55);b.lineWidth=.0024;b.beginPath();b.moveTo(.50,.168);b.quadraticCurveTo(.545,.152,.58,.163);b.stroke();
- b.strokeStyle=hsl(325,60,48,.9);b.lineWidth=.0034;b.beginPath();b.moveTo(.518,.19);b.quadraticCurveTo(.545,.208,.575,.192);b.stroke();
- b.lineWidth=.0014;for(let i=0;i<6;i++){const u=.18+i*.15,x=.518+.057*u,y=.19+.016*Math.sin(u*PI)*.9;b.beginPath();b.moveTo(x,y);b.lineTo(x+.008+u*.004,y+.012);b.stroke()}
- b.strokeStyle=hsl(330,50,60,.45);b.lineWidth=.002;b.beginPath();b.moveTo(.605,.268);b.quadraticCurveTo(.615,.28,.61,.288);b.stroke();
- /* soft lips (clipped to profile) */
- b.save();b.clip(hd);
- gr=b.createRadialGradient(.628,.303,0,.628,.303,.016);gr.addColorStop(0,hsl(350,88,72,.95));gr.addColorStop(1,hsl(350,88,72,0));b.fillStyle=gr;b.fillRect(.6,.28,.06,.05);
- gr=b.createRadialGradient(.624,.332,0,.624,.332,.02);gr.addColorStop(0,hsl(346,86,70,.95));gr.addColorStop(1,hsl(346,86,70,0));b.fillStyle=gr;b.fillRect(.6,.31,.06,.06);
- gr=b.createRadialGradient(.628,.326,0,.628,.326,.006);gr.addColorStop(0,'rgba(255,255,255,.7)');gr.addColorStop(1,'rgba(255,255,255,0)');b.fillStyle=gr;b.fillRect(.61,.31,.03,.03);
- b.restore();b.strokeStyle=hsl(345,60,42,.8);b.lineWidth=.0022;b.lineCap='round';b.beginPath();b.moveTo(.636,.3175);b.quadraticCurveTo(.622,.3205,.606,.3205);b.stroke();
- /* fade neck bottom into torso */
- b.globalCompositeOperation='destination-out';gr=b.createLinearGradient(0,.45,0,.54);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,1)');b.fillStyle=gr;b.fillRect(.25,.45,.5,.12);b.globalCompositeOperation='source-over';
- /* glitter + bokeh data */
- GL.length=0;HG.length=0;BK.length=0;const tp=TORSO(),ctx=g;zt(ctx,1);
- const NG=Math.round(1500*Q);let tries=0;while(GL.length<NG&&tries<NG*8){tries++;const x=.04+rnd()*.74,y=.47+rnd()*.54;if(!ctx.isPointInPath(tp,SC*(VX(x)),SC*(VY(y))))continue;if(rnd()>.55+.45*smoothstep(.5,.75,y)+.2)continue;GL.push({x:x,y:y,s:.6+rnd()*rnd()*2.6,c:(rnd()*GHU().length)|0,p:rnd()*T2,v:.6+rnd()*2.6,a:.55+rnd()*.45})}
- for(let i=0;i<Math.round(260*Q);i++){const x=.12+rnd()*.28,y=.12+rnd()*.85;HG.push({x:x,y:y,s:.5+rnd()*1.4,c:(rnd()*GHU().length)|0,p:rnd()*T2,v:.5+rnd()*2,a:.4+rnd()*.5})}
- for(let i=0;i<Math.round(46*Q);i++)BK.push({x:rnd()*ASP,y:rnd(),r:.006+rnd()*.016,c:rnd()<.5?GHU()[0]:rnd()<.5?GHU()[4]:50,p:rnd()*T2,v:.15+rnd()*.3,a:.25+rnd()*.5});
- /* strands */
- L.strands=[];for(let i=0;i<Math.round(60*Q);i++){const x0=.2+rnd()*.38,y0=.1+rnd()*.14,dx=-.06-rnd()*.1;L.strands.push({p:[[x0,y0],[x0+dx+.03,y0+.2],[x0+dx*1.6-.03,y0+.45],[x0+dx*2.2+.02,y0+.8]],a:.18+rnd()*.35,ph:rnd()*T2,sp:.5+rnd()*.7,amp:.012+rnd()*.02,h:rnd()<.8?320:190})}
- for(let i=0;i<Math.round(14*Q);i++){const x0=.54+rnd()*.08,y0=.4+rnd()*.03;L.strands.push({p:[[x0,y0],[x0+.07+rnd()*.03,y0+.12],[x0+.1+rnd()*.04,y0+.3],[x0+.09+rnd()*.05,y0+.55]],a:.3+rnd()*.4,ph:rnd()*T2,sp:.5+rnd()*.6,amp:.01+rnd()*.012,h:196,front:1})}
+ let gr=b.createLinearGradient(0,0,ASP,1);gr.addColorStop(0,hsl(H+40,45,14));gr.addColorStop(1,hsl(H+20,50,5));b.fillStyle=gr;b.fillRect(0,0,ASP,1);
+ gr=b.createRadialGradient(ASP*.5,.42,.02,ASP*.5,.42,.62);gr.addColorStop(0,hsl(H+20,80,55,.28));gr.addColorStop(1,hsl(H+20,80,55,0));b.fillStyle=gr;b.fillRect(0,0,ASP,1);
+ gr=b.createRadialGradient(ASP/2,.5,.3,ASP/2,.5,.85);gr.addColorStop(0,'rgba(6,4,20,0)');gr.addColorStop(1,'rgba(6,4,20,.5)');b.fillStyle=gr;b.fillRect(0,0,ASP,1);
+ /* drifting glow dots */
+ DOTS.length=0;for(let i=0;i<Math.round(70*Q);i++)DOTS.push({x:rnd()*ASP,y:rnd(),r:.004+rnd()*.013,p:rnd()*T2,v:.15+rnd()*.3,a:.2+rnd()*.5});
+ /* flowing neon thread loops (video-style swirl) */
+ THREADS.length=0;const GH0=GHU(),NT=Math.round(7*Q)+5;for(let i=0;i<NT;i++)THREADS.push({a:.26+rnd()*.14,b:.26+rnd()*.14,m:2+((rnd()*4)|0),n:2+((rnd()*4)|0),ph:rnd()*T2,sp:.12+rnd()*.22,hu:GH0[(rnd()*GH0.length)|0],op:.45+rnd()*.4,w:.0016+rnd()*.0018});
 }
 function smoothstep(a,b,x){x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)}
 function stateNow(){const s=window.__S,v=window.__LV;try{if(window.speechSynthesis&&speechSynthesis.speaking)return'speak'}catch(e){}
@@ -1021,40 +999,33 @@ function stateNow(){const s=window.__S,v=window.__LV;try{if(window.speechSynthes
 const LAB={idle:'lexi taiyar hai',think:'lexi soch rahi hai',speak:'lexi bol rahi hai',listen:'lexi sun rahi hai'};
 /* ---------- draw ---------- */
 function drawArt(tt){
- t=tt;build();const speak=state==='speak',think=state==='think',listen=state==='listen',GH=GHU();
+ t=tt;build();const speak=state==='speak',think=state==='think',listen=state==='listen',H=BH();
  yaw+=(yawT+(drag?0:sin(t*.35)*.2)-yaw)*.07;
  const tgt=speak?(.3+.7*Math.abs(sin(t*9.5)*.7+sin(t*15.3)*.4)):0;mouth+=(Math.min(1,tgt)-mouth)*.4;
- const pulse=.5+.5*sin(t*(speak?7:think?3.6:1.4)),I=1+(speak?.25*pulse:0)+(think?.15*pulse:0)+(listen?.1*pulse:0),br=sin(t*1.25)*.0035;
+ const pulse=.5+.5*sin(t*(speak?7:think?3.6:1.4)),I=1+(speak?.3*pulse:0)+(think?.18*pulse:0)+(listen?.14*pulse:0);
  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,w,h);
  const rr=.05;g.save();g.setTransform(SC,0,0,SC,0,0);g.beginPath();if(g.roundRect)g.roundRect(.006,.006,ASP-.012,1-.012,rr);else g.rect(.006,.006,ASP-.012,1-.012);g.restore();g.save();g.clip();
  g.drawImage(L.bg,0,0);
- /* bokeh */
+ /* drifting glow dots */
  g.setTransform(SC,0,0,SC,0,0);g.globalCompositeOperation='lighter';
- for(const k of BK){const y=((k.y-t*k.v*.05)%1+1)%1,x=k.x+sin(t*.3+k.p)*.01,a=k.a*(.5+.5*sin(t*k.v*3+k.p));const gr=g.createRadialGradient(x,y,0,x,y,k.r);gr.addColorStop(0,hsl(k.c,100,82,a*.9));gr.addColorStop(1,hsl(k.c,100,70,0));g.fillStyle=gr;g.fillRect(x-k.r,y-k.r,k.r*2,k.r*2)}
+ for(const k of DOTS){const y=((k.y-t*k.v*.05)%1+1)%1,x=k.x+sin(t*.3+k.p)*.01,a=k.a*(.5+.5*sin(t*k.v*3+k.p))*Math.min(I,1.1);const gr=g.createRadialGradient(x,y,0,x,y,k.r);gr.addColorStop(0,hsl(H+(k.p*20|0),90,75,Math.min(.75,a)));gr.addColorStop(1,hsl(H,90,70,0));g.fillStyle=gr;g.beginPath();g.arc(x,y,k.r,0,T2);g.fill()}
+ /* swirling neon thread loops, like a glowing ball of light */
+ const cx=ASP/2,cy=.46,rad=.3*(1+.04*sin(t*1.1));
+ g.setTransform(SC,0,0,SC,0,0);g.translate(cx,cy);g.rotate(yaw*.15+t*.05);
+ for(const th of THREADS){
+  const amp=speak?mouth*.1:(listen?.05:0);
+  g.beginPath();const steps=90;for(let i=0;i<=steps;i++){const u=i/steps*T2,rr2=rad*(1+th.a*sin(th.m*u+th.ph+t*th.sp)+th.b*cos(th.n*u-th.ph+t*th.sp*.7)+amp*sin(u*5+t*8));const x=rr2*cos(u+t*th.sp*.3),y=rr2*sin(u+t*th.sp*.3)*.86;if(i)g.lineTo(x,y);else g.moveTo(x,y)}
+  g.closePath();g.lineWidth=th.w*(1+I*.35);g.strokeStyle=hsl(th.hu+(think?40:0),95,think?72:(listen?66:60),Math.min(.9,th.op*(.7+.25*pulse)));g.shadowColor=hsl(th.hu,100,70,.8);g.shadowBlur=.01*SC*Math.min(I,1.15);g.stroke();
+ }
+ g.shadowBlur=0;
+ /* glowing core */
+ const coreGl=think?.5+.35*sin(t*3):(listen?.75:(speak?.45+.3*pulse:.38+.15*sin(t*1.2)));
+ let grc=g.createRadialGradient(0,0,0,0,0,rad*.5);grc.addColorStop(0,hsl(H+10,100,80,.5*coreGl));grc.addColorStop(1,hsl(H+10,100,70,0));g.fillStyle=grc;g.beginPath();g.arc(0,0,rad*.5,0,T2);g.fill();
+ g.setTransform(SC,0,0,SC,0,0);
  g.globalCompositeOperation='source-over';
- /* body layer + breathing + parallax */
- const ox=-yaw*.012;g.setTransform(1,0,0,1,0,0);g.save();g.translate(ox*Z*SC,(br*.6*Z)*SC);g.drawImage(L.body,0,0);g.restore();
- /* back hair strands */
- zt(g,1);g.lineCap='round';g.globalCompositeOperation='lighter';
- for(const s of L.strands){if(s.front)continue;const p=s.p,o=[];for(let i=0;i<4;i++){const f=i/3;o.push([p[i][0]+sin(t*s.sp+s.ph+i)*s.amp*f*(1+(think?1.5:0))+ox,p[i][1]+br*f])}g.beginPath();g.moveTo(o[0][0],o[0][1]);g.bezierCurveTo(o[1][0],o[1][1],o[2][0],o[2][1],o[3][0],o[3][1]);g.lineWidth=.0016;g.strokeStyle=hsl(s.h,80,92,s.a*I);g.stroke()}
- g.globalCompositeOperation='source-over';
- /* glitter on body */
- let curFs='';for(const k of GL){const tw=.45+.55*sin(t*k.v+k.p),a=k.a*(.35+.65*Math.max(0,tw))*I;if(a<.12)continue;{const fs=hsl(GH[k.c],k.c===6?90:100,k.c>=5?88:(60+(k.a*26|0)),Math.min(1,(a*4|0)/4+.2));if(fs!==curFs){g.fillStyle=fs;curFs=fs}}const s=k.s*.0038*(speak?1.15:1),x=k.x+ox+(sin(t*.4+k.p)*.0006),y=k.y+br*.6;if(k.s>1.7){g.beginPath();g.arc(x,y,s/2,0,T2);g.fill();if(k.s>2.7&&tw>.6){g.fillRect(x-s*1.4,y-.0004,s*2.8,.0008);g.fillRect(x-.0004,y-s*1.4,.0008,s*2.8)}}else g.fillRect(x-s/2,y-s/2,s,s)}
- /* head layer */
- const pvx=.47,pvy=.45,ang=-.09+sin(t*.7)*.012+yaw*.03+(speak?sin(t*9)*.003:0)+(listen?-.012:0);
- g.setTransform(1,0,0,1,0,0);g.save();g.translate((VX(pvx)+ox*Z)*SC,(VY(pvy)+br*Z)*SC);g.rotate(ang);g.translate(-VX(pvx)*SC,-VY(pvy)*SC);g.drawImage(L.head,0,0);
- zt(g);
- const gl=think?.5+.5*sin(t*3):(listen?.85:(speak?.4+.3*pulse:.45+.2*sin(t*1.2)));let gr=g.createRadialGradient(.548,.194,0,.548,.194,.034);gr.addColorStop(0,hsl(335,100,72,.7*gl));gr.addColorStop(1,hsl(335,100,66,0));g.globalCompositeOperation='lighter';g.fillStyle=gr;g.fillRect(.5,.14,.1,.1);
- g.globalCompositeOperation='source-over';
- if(mouth>.06){const m=mouth*.011;g.fillStyle=hsl(345,75,34,.9);g.beginPath();g.moveTo(.634,.3178);g.quadraticCurveTo(.622,.3205+m*.3,.607,.3207);g.quadraticCurveTo(.615,.3207+m,.622,.3215+m);g.quadraticCurveTo(.632,.3195+m*.5,.634,.3178);g.fill();g.fillStyle=hsl(346,86,72,.95);g.beginPath();g.ellipse(.623,.333+m,.012,.0105,-.5,0,T2);g.fill();g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.arc(.627,.328+m,.0022,0,T2);g.fill()}
- g.globalCompositeOperation='lighter';for(const k of HG){const tw=.4+.6*Math.max(0,sin(t*k.v+k.p)),a=k.a*tw*I;if(a<.15)continue;g.fillStyle=hsl(GH[k.c],100,90,Math.min(1,a));const s=k.s*.0042;g.fillRect(k.x-s/2,k.y-s/2,s,s)}
- g.globalCompositeOperation='source-over';g.restore();
- /* front strands (glowing, right of neck) */
- zt(g,1);g.globalCompositeOperation='lighter';
- for(const s of L.strands){if(!s.front)continue;const p=s.p,o=[];for(let i=0;i<4;i++){const f=i/3;o.push([p[i][0]+sin(t*s.sp+s.ph+i)*s.amp*f*(1+(think?1.5:0))+ox,p[i][1]+br*f])}g.beginPath();g.moveTo(o[0][0],o[0][1]);g.bezierCurveTo(o[1][0],o[1][1],o[2][0],o[2][1],o[3][0],o[3][1]);g.lineWidth=.0045;g.strokeStyle=hsl(s.h,100,70,s.a*.25*I);g.stroke();g.lineWidth=.0014;g.strokeStyle=hsl(s.h,100,90,s.a*I);g.stroke()}
- g.globalCompositeOperation='source-over';g.restore();
  /* frame */
- g.setTransform(SC,0,0,SC,0,0);g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=.003;g.beginPath();if(g.roundRect)g.roundRect(.006,.006,ASP-.012,1-.012,rr);else g.rect(.006,.006,ASP-.012,1-.012);g.stroke();
+ g.strokeStyle='rgba(255,255,255,.3)';g.lineWidth=.003;g.beginPath();if(g.roundRect)g.roundRect(.006,.006,ASP-.012,1-.012,rr);else g.rect(.006,.006,ASP-.012,1-.012);g.stroke();
+ g.restore();
  drawPill(speak,think);
 }
 function drawPill(speak,think){ /* status pill */
@@ -1075,7 +1046,7 @@ function spk(){SPK=[];const N=Math.round(300*Q);let pts=null;
  for(let i=0;i<N;i++){let p;if(pts&&pts.length>40){p=pts[(rnd()*pts.length)|0];p=[p[0]+(rnd()-.5)/108,p[1]+(rnd()-.5)/132]}else p=[.28+rnd()*.5,.55+rnd()*.42];SPK.push({u:p[0],v:p[1],s:.6+rnd()*1.7,c:(rnd()*SPC.length)|0,p:rnd()*T2,f:.8+rnd()*3})}
  for(let i=0;i<Math.round(80*Q);i++)SPK.push({u:.04+rnd()*.5,v:.03+rnd()*.6,s:.5+rnd()*1.1,c:(rnd()*SPC.length)|0,p:rnd()*T2,f:.6+rnd()*2.4});
  BKP=[];for(let i=0;i<Math.round(26*Q);i++)BKP.push({u:rnd(),v:rnd(),r:.006+rnd()*.016,c:rnd()<.5?'255,170,230':'140,225,255',p:rnd()*T2,f:.1+rnd()*.25,a:.25+rnd()*.5})}
-try{const im=new Image();im.onload=()=>{IMG=im;spk();stDone=false};im.onerror=()=>{IMG=null};im.src=(()=>{try{return localStorage.getItem('ja_avimg')||'avatar.jpg'}catch(e){return'avatar.jpg'}})()}catch(e){}
+try{const u=localStorage.getItem('ja_avimg');if(u){const im=new Image();im.onload=()=>{IMG=im;spk();stDone=false};im.onerror=()=>{IMG=null};im.src=u}}catch(e){}
 window.__avSet=u=>{if(!u){IMG=null;stDone=false;return}const i=new Image();i.onload=()=>{IMG=i;spk();stDone=false};i.onerror=()=>{};i.src=u};
 function drawPhoto(tt){
  t=tt;const speak=state==='speak',think=state==='think',listen=state==='listen';
@@ -1786,11 +1757,11 @@ L.put('ja_me_base',JSON.stringify(out));say2('☁️ Server se juda hai. '+out.l
 catch(e){say2(/purana/.test(e.message)?'Server purana hai. Naya worker.js deploy karein, tab sync chalega.':'Sync abhi nahi hua ('+(e.message||'network')+'). Local yaad safe hai.')}finally{busy=0}}
 window.__memSync=sync;setTimeout(sync,4000);setInterval(()=>{if(!document.hidden)sync()},45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(sync,800)});
 /* ---- custom face ---- */
-const fc=mk('<div class="hud-card hv-me" id="hfc"><div class="hud-lab">Lexi ka chehra</div><div class="v9f"><button type="button" class="sc" id="hfp"><i class="ico" style="font-style:normal">🖼️</i><div><b>Apni pasand ki tasveer lagao</b><small>Gallery se koi bhi portrait chuno</small></div></button><button type="button" class="btn" id="hfr">↺ Purana chehra wapas</button><input type="file" id="hff" accept="image/*" hidden></div></div>');
+const fc=mk('<div class="hud-card hv-me" id="hfc"><div class="hud-lab">Lexi ka chehra</div><div class="v9f"><button type="button" class="sc" id="hfp"><i class="ico" style="font-style:normal">🖼️</i><div><b>Apni pasand ki tasveer lagao</b><small>Gallery se koi bhi portrait chuno</small></div></button><button type="button" class="btn" id="hfr">↺ Neon swirl wapas</button><input type="file" id="hff" accept="image/*" hidden></div></div>');
 $('hym').after(fc);
 $('hfp').onclick=()=>$('hff').click();
 $('hff').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{const u=URL.createObjectURL(f),im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u}),W=656,H=800,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;g.drawImage(im,(W-w)/2,(H-h)/2*.6,w,h);URL.revokeObjectURL(u);const d=c.toDataURL('image/jpeg',.86);L.put('ja_avimg',d);window.__avSet&&window.__avSet(d);toast('Naya chehra lag gaya ✓');try{lvTab('home')}catch(x){}}catch(x){toast('Tasveer nahi khul saki.')}};
-$('hfr').onclick=()=>{L.del('ja_avimg');window.__avSet&&window.__avSet(null);try{const i=new Image();i.onload=()=>window.__avSet('avatar.jpg');i.src='avatar.jpg'}catch(x){}toast('Purana chehra wapas')};
+$('hfr').onclick=()=>{L.del('ja_avimg');window.__avSet&&window.__avSet(null);toast('Lexi ka asli (swirl) roop wapas')};
 })()}catch(e){try{console.error('v12 layer',e)}catch(x){}}
 /* ===== LEXI v13: offline mode ===== */
 try{(function(){
@@ -2238,6 +2209,8 @@ pm:['Project Manager','Act as a senior technical project manager. Create a roadm
 test:['Test Engineer','Act as a test engineer. Add a small self-contained test page (tests.html) that exercises the main logic and shows pass/fail, covering normal cases, edge cases and bad input, then run it and fix failures.'],
 explain:['Explainer','Explain the project to a beginner: what each file does, how data flows, and how to change common things. Do not modify code. Finish with <done>.'],
 build:['Builder','Act as a senior engineer. Implement the goal fully with clean, working files. Run the preview and fix any errors before finishing.'],
+animate:['Animation Master','Act as a senior motion/animation engineer for the web. Pick the simplest technique that fits, then build it mobile-first and smooth (60fps, animate only transform and opacity, use will-change sparingly, respect prefers-reduced-motion, pause when the tab is hidden). LEVELS. BASIC: CSS transitions (hover/press feedback, 150-300ms ease-out), @keyframes (fade, slide, scale, spin, pulse, shake, bounce, typewriter, shimmer skeleton, gradient shift), animation-delay stagger, steps(). INTERMEDIATE: CSS variables and calc for staggered lists, 3D transforms (perspective, rotateX/Y, card flip, cube), clip-path and mask reveals, SVG stroke-dasharray line drawing, SVG morphing and SMIL, scroll-driven animation (IntersectionObserver, animation-timeline), parallax, page and view transitions, Web Animations API (element.animate, finished promises, playbackRate), requestAnimationFrame loops with delta time, easing functions (cubic-bezier, spring, elastic, back). ADVANCED: Canvas 2D (particle systems, trails, connected-dots networks, fireworks, rain, snow, starfield, flow fields with noise, verlet physics ropes and cloth, boids flocking, glowing bloom via shadowBlur and additive blend), drag and touch interaction (pointer events, inertia, repel/attract forces), WebGL and shaders (fragment shader plasma, fluid, raymarching) using raw WebGL or three.js from cdnjs with an exact version, GSAP or anime.js from cdnjs for timelines, Lottie for designer files, audio-reactive visuals with Web Audio AnalyserNode, generative art, loading screens, text effects (glitch, split letters, scramble, gradient sweep), micro-interactions, number counters, confetti, ripple, liquid blob and morphing shapes. PROCESS: ask nothing, choose a sensible style, write small files (index.html, css/anim.css, js/anim.js), <run/> to check for errors, add a lite fallback (fewer particles on slow phones, cap devicePixelRatio at 2, limit particles to about 120 on mobile) and explain in 3 lines how to tweak speed, colours and count.'],
+cyber:['Cyber Security Defender','Act as a cyber security engineer and teacher focused on DEFENCE, for the user\'s OWN projects and lab systems only. Cover fully: web security (OWASP Top 10, XSS, CSRF, SQL and command injection, SSRF, IDOR, broken auth and access control, insecure deserialization, open redirects, file upload risks, clickjacking, prototype pollution), secure coding patterns (input validation, output encoding, parameterised queries, least privilege, safe DOM APIs like textContent, avoiding eval and innerHTML), headers and policies (CSP, HSTS, CORS, SameSite, Referrer-Policy, Permissions-Policy, SRI for CDN scripts), authentication (password hashing with Argon2 or bcrypt, MFA, session and JWT handling, rate limiting, lockout), cryptography basics (TLS, AES-GCM, hashing vs encryption, key management, never roll your own), secrets handling (no keys in code or public repos, use worker secrets, rotate leaked keys, secret scanning), supply chain (pin versions, audit dependencies, avoid unknown scripts), network basics (DNS, TCP/IP, firewalls, VPN, Wi-Fi hardening), OS and mobile hardening, logging, monitoring and incident response, backups, threat modeling (STRIDE), risk assessment, privacy and data protection, phishing and social-engineering awareness, malware analysis concepts at a high level, and career paths (CompTIA Security+, CEH concepts, OSCP path, bug bounty ethics, legal CTF platforms such as TryHackMe, Hack The Box, PicoCTF, OverTheWire). When the user asks how attacks work, explain the concept, the weakness behind it, how to detect it and how to fix or prevent it. Teach ethical hacking only as authorised testing: written permission, own lab (a deliberately vulnerable practice app on their own machine), responsible disclosure. Practical output: audit the project files, list findings with severity, fix them with minimal edits, add a SECURITY.md checklist and a short test page. Do NOT write working exploits, malware, ransomware, credential stealers, phishing pages, keyloggers, DDoS tools, or anything aimed at systems the user does not own; refuse those briefly and offer the defensive version instead.'],
 docs:['Docs Writer','Write a clear README.md for the project: what it is, features, how to use it, file overview and how to deploy it on GitHub Pages.']};
 function getSK(c){if(!c)return null;if(SK[c])return SK[c];const f=P().files['skills/'+c+'.md'];return f!=null?[c,f.slice(0,2500)]:null}
 const HELP='Commands: /github (apni repo kholo/push) · /agents (4 sub-agents) · /ralph (khud theek karne wala loop) · /compact · /autodream · /skills · /mcp · /plan (pehle plan, phir approve) · /init (LEXI.md banao) · /undo · /clear · /review · /debug · /architect · /secure · /perf · /team · /ui · /pm · /test · /explain · /docs';
@@ -2394,7 +2367,7 @@ CON=[];renderCon();p.innerHTML='<div class="lc-tool"><button data-lc="reload">�
 function setPlan(){const b=$('lc-planb');if(b)b.classList.toggle('on',planMode)}
 function setTab(t){tab=t;document.querySelectorAll('#lcode .lc-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));['chat','files','prev','conp'].forEach(x=>{const e=$('lc-'+x);if(e)e.hidden=!((x==='conp'?'con':x)===t)});if(t==='files'){curFile=null;renderFiles()}if(t==='prev')renderPrev();if(t==='con')renderCon()}
 function projSel(){const s=$('lc-proj');if(!s)return;s.innerHTML=Object.keys(ST.projects).map(k=>'<option'+(k===ST.cur?' selected':'')+'>'+esc(k)+'</option>').join('')+'<option value="__new">＋ Naya project…</option>'}
-function chips(){const c=$('lc-chips');if(!c)return;c.innerHTML=['github','plan','init','agents','ralph','compact','autodream','skills','review','debug','ui','team','secure','perf','test','docs'].map(k=>'<button data-chip="'+k+'">/'+k+'</button>').join('')}
+function chips(){const c=$('lc-chips');if(!c)return;c.innerHTML=['github','plan','init','agents','ralph','compact','autodream','skills','review','debug','ui','team','secure','cyber','animate','perf','test','docs'].map(k=>'<button data-chip="'+k+'">/'+k+'</button>').join('')}
 function open(){load();let el=$('lcode');if(!el){const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);el=document.createElement('div');el.innerHTML=html();document.body.appendChild(el.firstChild);el=$('lcode');wire()}el.hidden=false;projSel();chips();agDot();setTab('chat');if(!$('lc-msgs').children.length)msg('a','<b>Lexi Code</b> tayyar hai 👩‍💻<br>Mujhe batao kya banana hai — main files likhungi, preview chalaungi, errors theek karungi. Phir ZIP ya GitHub par bhej sakte ho. 🔌 se secure Agent Backend (OpenRouter/Gemini/Groq worker) jod sakte ho.<br><small>'+esc(HELP)+'</small>')}
 function close(){const e=$('lcode');if(e)e.hidden=true;running=false;setRun(false)}
 const GH_PROT=[/^\.github\//,/^build\.py$/,/^src\/index\.tpl\.html$/,/^admin-index\.html$/,/^gen_android\.py$/,/^admin-sw\.js$/,/^admin-manifest\.json$/,/(^|\/)wrangler[\w.-]*\.toml$/,/(^|\/)(worker|agent-worker|feed-worker|tts-worker)\.js$/];
